@@ -112,7 +112,7 @@ openagent-android/
 
 ### Build
 ```bash
-git clone https://github.com/your-org/openagent-android.git
+git clone https://github.com/TanvirTurja/openagent-android.git
 cd openagent-android
 ./gradlew assembleDebug
 ```

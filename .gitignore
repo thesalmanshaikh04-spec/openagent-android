@@ -1,1 +1,45 @@
 AGENTS.md
+memory-bank/
+
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Files for the ART/Dalvik VM
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+
+# Gradle files
+.gradle/
+build/
+
+# Local configuration file
+local.properties
+
+# Android Studio
+.idea/
+*.iml
+.navigation/
+captures/
+
+# Keystore files (keep out of VCS)
+*.jks
+*.keystore
+
+# Log Files
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets - never commit
+*.env
+credentials.json
+secrets.properties
