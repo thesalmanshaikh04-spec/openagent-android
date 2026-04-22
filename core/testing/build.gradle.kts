@@ -26,10 +26,16 @@ android {
 dependencies {
     implementation(libs.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.junit)
     implementation(libs.mockk)
     implementation(libs.turbine)
     implementation(libs.kotlinx.coroutines.test)
+
+    implementation(project(":provider:api"))
+    implementation(project(":search:api"))
+    implementation(project(":speech:api"))
+    implementation(project(":core:mcp"))
 }
