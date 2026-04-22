@@ -21,6 +21,7 @@ core-ktx = "1.15.0"
 activity-compose = "1.9.3"
 splashscreen = "1.0.1"
 jsoup = "1.18.1"
+exp4j = "0.4.8"
 markdown = "0.25.0"
 androidx-test-ext = "1.2.1"
 espresso = "3.6.1"
@@ -95,6 +96,7 @@ hilt-workmanager-compiler = { group = "androidx.hilt", name = "hilt-compiler", v
 
 # Parsing
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+exp4j = { group = "net.objecthunter", name = "exp4j", version.ref = "exp4j" }
 
 # Markdown
 markdown = { group = "org.jetbrains", name = "markdown", version.ref = "markdown" }
