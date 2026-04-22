@@ -31,4 +31,6 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
+    implementation(project(":speech:api"))
+    implementation(project(":core:network"))
 }
