@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import android.util.Log
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.tanvirts.turja.openagent.core.designsystem.component.AppTopBar
 import com.tanvirts.turja.openagent.core.designsystem.component.EmptyState
@@ -32,10 +33,14 @@ fun HomeScreen(
     onNavigateToNewVoiceChat: () -> Unit,
     onNavigateToNewResearch: () -> Unit,
     onNavigateToWorkspaceFiles: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToScheduler: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsState()
+
+    Log.d("HomeScreen", "Composing: isLoading=${state.isLoading}, error=${state.error}, greeting=${state.greeting}")
 
     LaunchedEffect(Unit) {
         viewModel.navigationEvents.collect { event ->
@@ -46,6 +51,8 @@ fun HomeScreen(
                 HomeNavigationEvent.OpenNewVoiceChat -> onNavigateToNewVoiceChat()
                 HomeNavigationEvent.OpenNewResearch -> onNavigateToNewResearch()
                 HomeNavigationEvent.OpenWorkspaceFiles -> onNavigateToWorkspaceFiles()
+                HomeNavigationEvent.OpenSettings -> onNavigateToSettings()
+                HomeNavigationEvent.OpenScheduler -> onNavigateToScheduler()
             }
         }
     }
@@ -96,6 +103,15 @@ private fun DashboardContent(
                 onNewVoiceChat = { onEvent(HomeEvent.NewVoiceChat) },
                 onNewResearch = { onEvent(HomeEvent.NewResearch) },
                 onBrowseFiles = { onEvent(HomeEvent.BrowseFiles) },
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+        }
+
+        item {
+            Spacer(Modifier.height(8.dp))
+            MoreActionsRow(
+                onSettings = { onEvent(HomeEvent.OpenSettings) },
+                onScheduler = { onEvent(HomeEvent.OpenScheduler) },
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
         }

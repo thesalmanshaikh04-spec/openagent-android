@@ -7,6 +7,7 @@ import com.tanvirts.turja.openagent.core.tools.ToolContext
 import com.tanvirts.turja.openagent.core.tools.ToolResult
 import com.tanvirts.turja.openagent.provider.api.model.FunctionTool
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import javax.inject.Inject
@@ -19,22 +20,22 @@ class McpCallTool @Inject constructor() : Tool {
         name = name,
         description = "Call a tool on a connected MCP (Model Context Protocol) server. Requires an active MCP connection.",
         parameters = buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", buildJsonObject {
                 put("tool_name", buildJsonObject {
-                    put("type", "string")
-                    put("description", "Name of the MCP tool to call")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("Name of the MCP tool to call"))
                 })
                 put("arguments", buildJsonObject {
-                    put("type", "object")
-                    put("description", "Arguments to pass to the MCP tool")
+                    put("type", JsonPrimitive("object"))
+                    put("description", JsonPrimitive("Arguments to pass to the MCP tool"))
                 })
                 put("timeout_ms", buildJsonObject {
-                    put("type", "integer")
-                    put("description", "Optional timeout in milliseconds (default: 30000)")
+                    put("type", JsonPrimitive("integer"))
+                    put("description", JsonPrimitive("Optional timeout in milliseconds (default: 30000)"))
                 })
             })
-            put("required", kotlinx.serialization.json.buildJsonArray { add("tool_name") })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(JsonPrimitive("tool_name")) })
         }
     )
 

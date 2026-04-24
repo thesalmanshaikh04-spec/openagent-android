@@ -6,7 +6,7 @@ import javax.inject.Singleton
 
 @Singleton
 class ToolRegistry @Inject constructor(
-    tools: Set<Tool>
+    tools: @JvmSuppressWildcards Set<Tool>
 ) {
     private val toolMap: Map<String, Tool> = tools.associateBy { it.name }
 

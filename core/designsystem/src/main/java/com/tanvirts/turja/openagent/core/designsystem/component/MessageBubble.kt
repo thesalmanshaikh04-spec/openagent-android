@@ -65,15 +65,15 @@ fun MessageBubble(
         MessageSource.System -> ComponentShapes.ToolCallShape
     }
 
-    val alignment = when (source) {
-        MessageSource.User -> Alignment.End
-        MessageSource.Assistant -> Alignment.Start
-        MessageSource.System -> Alignment.Center
+    val contentAlignment = when (source) {
+        MessageSource.User -> Alignment.TopEnd
+        MessageSource.Assistant -> Alignment.TopStart
+        MessageSource.System -> Alignment.TopCenter
     }
 
     Box(
         modifier = modifier.fillMaxWidth(),
-        contentAlignment = alignment,
+        contentAlignment = contentAlignment,
     ) {
         Column(
             horizontalAlignment = when (source) {
@@ -133,9 +133,7 @@ fun MessageBubble(
                         text = timestamp,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-                    }
+                    )
                 }
 
                 if (onReply != null) {
@@ -207,7 +205,3 @@ private fun StreamingIndicator(
         }
     }
 }
-
-private fun Modifier.widthIn(max: Dp): Modifier = this.then(
-    androidx.compose.foundation.layout.widthIn(max = max)
-)

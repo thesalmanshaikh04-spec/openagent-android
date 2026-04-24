@@ -4,7 +4,7 @@ import com.tanvirts.turja.openagent.core.common.model.ConversationMode
 import com.tanvirts.turja.openagent.core.common.model.ProviderType
 
 data class HomeUiState(
-    val greeting: String = "",
+    val greeting: String = "Good Day",
     val activeProviderName: String? = null,
     val activeProviderType: ProviderType? = null,
     val activeModelId: String? = null,
@@ -13,7 +13,7 @@ data class HomeUiState(
     val totalFiles: Int = 0,
     val recentChats: List<RecentChatItem> = emptyList(),
     val activeWorkspaces: List<ActiveWorkspaceItem> = emptyList(),
-    val isLoading: Boolean = true,
+    val isLoading: Boolean = false,
     val error: String? = null,
 )
 
@@ -35,12 +35,14 @@ data class ActiveWorkspaceItem(
 )
 
 sealed interface HomeEvent {
-    data object Refresh : HomeEvent()
-    data class ChatClicked(val chatId: String) : HomeEvent()
-    data class WorkspaceClicked(val workspaceId: String) : HomeEvent()
-    data object NewChat : HomeEvent()
-    data object NewVoiceChat : HomeEvent()
-    data object NewResearch : HomeEvent()
-    data object BrowseFiles : HomeEvent()
-    data object DismissError : HomeEvent()
+    data object Refresh : HomeEvent
+    data class ChatClicked(val chatId: String) : HomeEvent
+    data class WorkspaceClicked(val workspaceId: String) : HomeEvent
+    data object NewChat : HomeEvent
+    data object NewVoiceChat : HomeEvent
+    data object NewResearch : HomeEvent
+    data object BrowseFiles : HomeEvent
+    data object OpenSettings : HomeEvent
+    data object OpenScheduler : HomeEvent
+    data object DismissError : HomeEvent
 }

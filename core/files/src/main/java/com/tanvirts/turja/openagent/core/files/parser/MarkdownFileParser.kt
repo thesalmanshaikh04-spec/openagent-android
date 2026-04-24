@@ -12,21 +12,13 @@ class MarkdownFileParser @Inject constructor() : FileParser {
         MarkdownTokenTypes.TEXT,
         MarkdownTokenTypes.CODE_FENCE_CONTENT,
         MarkdownTokenTypes.CODE_LINE,
-        MarkdownTokenTypes.PARAGRAPH,
-        MarkdownTokenTypes.LIST_ITEM,
+        MarkdownTokenTypes.ATX_CONTENT,
+        MarkdownTokenTypes.SETEXT_CONTENT,
         MarkdownTokenTypes.BLOCK_QUOTE,
         MarkdownTokenTypes.SETEXT_1,
         MarkdownTokenTypes.SETEXT_2,
-        MarkdownTokenTypes.ATX_1,
-        MarkdownTokenTypes.ATX_2,
-        MarkdownTokenTypes.ATX_3,
-        MarkdownTokenTypes.ATX_4,
-        MarkdownTokenTypes.ATX_5,
-        MarkdownTokenTypes.ATX_6,
-        MarkdownTokenTypes.EMPH,
-        MarkdownTokenTypes.STRONG,
-        MarkdownTokenTypes.LINK_TEXT,
-        MarkdownTokenTypes.CODE_SPAN
+        MarkdownTokenTypes.ATX_HEADER,
+        MarkdownTokenTypes.EMPH
     )
 
     override fun supports(mime: String): Boolean =

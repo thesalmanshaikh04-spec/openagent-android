@@ -33,6 +33,8 @@ class AndroidKeystoreManager @Inject constructor() : KeystoreManager {
         val existingKey = tryGetKey(alias)
         if (existingKey != null) return existingKey
 
+        deleteKey(alias)
+
         val spec = KeyGenParameterSpec.Builder(
             alias,
             KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
@@ -40,7 +42,6 @@ class AndroidKeystoreManager @Inject constructor() : KeystoreManager {
             .setKeySize(KEY_SIZE)
             .setBlockModes(BLOCK_MODE)
             .setEncryptionPaddings(ENCRYPTION_PADDING)
-            .setRandomizedEncryptionRequired(true)
             .build()
 
         val keyGenerator = KeyGenerator.getInstance(KEY_ALGORITHM, ANDROID_KEYSTORE)

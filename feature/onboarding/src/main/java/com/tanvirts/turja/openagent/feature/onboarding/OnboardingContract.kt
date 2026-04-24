@@ -35,18 +35,18 @@ data class OnboardingUiState(
 )
 
 sealed interface OnboardingEvent {
-    data class ProviderSelected(val type: ProviderType) : OnboardingEvent()
-    data class ProviderNameChanged(val name: String) : OnboardingEvent()
-    data class BaseUrlChanged(val url: String) : OnboardingEvent()
-    data class ApiKeyChanged(val key: String) : OnboardingEvent()
-    data object ToggleApiKeyVisibility : OnboardingEvent()
-    data class ModelIdChanged(val modelId: String) : OnboardingEvent()
-    data class TemperatureChanged(val temperature: Float) : OnboardingEvent()
-    data class TopPChanged(val topP: Float) : OnboardingEvent()
-    data class MaxTokensChanged(val maxTokens: Int) : OnboardingEvent()
-    data class SupportsStreamingChanged(val enabled: Boolean) : OnboardingEvent()
-    data object NextStep : OnboardingEvent()
-    data object PreviousStep : OnboardingEvent()
-    data object CompleteOnboarding : OnboardingEvent()
-    data object DismissError : OnboardingEvent()
+    data class ProviderSelected(val type: ProviderType) : OnboardingEvent
+    data class ProviderNameChanged(val name: String) : OnboardingEvent
+    data class BaseUrlChanged(val url: String) : OnboardingEvent
+    data class ApiKeyChanged(val key: String) : OnboardingEvent
+    data object ToggleApiKeyVisibility : OnboardingEvent
+    data class ModelIdChanged(val modelId: String) : OnboardingEvent
+    data class TemperatureChanged(val temperature: Float) : OnboardingEvent
+    data class TopPChanged(val topP: Float) : OnboardingEvent
+    data class MaxTokensChanged(val maxTokens: Int) : OnboardingEvent
+    data class SupportsStreamingChanged(val enabled: Boolean) : OnboardingEvent
+    data object NextStep : OnboardingEvent
+    data object PreviousStep : OnboardingEvent
+    data object CompleteOnboarding : OnboardingEvent
+    data object DismissError : OnboardingEvent
 }

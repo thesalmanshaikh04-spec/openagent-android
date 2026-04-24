@@ -23,8 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.MicOutline
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,7 +67,7 @@ fun QuickActionsSection(
             modifier = Modifier.weight(1f),
         )
         QuickActionCard(
-            icon = Icons.Outlined.MicOutline,
+            icon = Icons.Outlined.Mic,
             label = "Voice",
             accentColor = OpenAgentColors.TealGlow,
             onClick = onNewVoiceChat,
@@ -238,7 +240,7 @@ fun RecentChatCard(
 ) {
     val modeIcon = when (chat.mode) {
         ConversationMode.CHAT -> Icons.Outlined.ChatBubbleOutline
-        ConversationMode.VOICE -> Icons.Outlined.MicOutline
+        ConversationMode.VOICE -> Icons.Outlined.Mic
         ConversationMode.RESEARCH -> Icons.Outlined.Search
     }
 
@@ -322,6 +324,68 @@ fun RecentChatCard(
                         .background(OpenAgentColors.EmberGold),
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun MoreActionsRow(
+    onSettings: () -> Unit,
+    onScheduler: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        MoreActionChip(
+            icon = Icons.Outlined.Settings,
+            label = "Settings",
+            accentColor = OpenAgentColors.MistSilver,
+            onClick = onSettings,
+            modifier = Modifier.weight(1f),
+        )
+        MoreActionChip(
+            icon = Icons.Outlined.Schedule,
+            label = "Scheduler",
+            accentColor = OpenAgentColors.TealGlow,
+            onClick = onScheduler,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun MoreActionChip(
+    icon: ImageVector,
+    label: String,
+    accentColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .clip(ComponentShapes.ChipShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = accentColor,
+                modifier = Modifier.size(16.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }

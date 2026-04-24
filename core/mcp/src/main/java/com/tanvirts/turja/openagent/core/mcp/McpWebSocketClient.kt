@@ -17,6 +17,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -171,7 +172,7 @@ class McpWebSocketClient @Inject constructor(
             ?.joinToString("\n")
             ?: result.toString()
 
-        val isError = result["isError"]?.jsonPrimitive?.booleanOrNull ?: false
+        val isError = result["isError"]?.jsonPrimitive?.boolean ?: false
 
         return McpToolCallResponse(
             content = textContent,
@@ -189,7 +190,7 @@ class McpWebSocketClient @Inject constructor(
                 uri = obj["uri"]!!.jsonPrimitive.content,
                 name = obj["name"]!!.jsonPrimitive.content,
                 description = obj["description"]?.jsonPrimitive?.content ?: "",
-                mimeType = obj["mimeType"]?.jsonPrimitive?.contentOrNull
+                mimeType = obj["mimeType"]?.jsonPrimitive?.content
             )
         } ?: emptyList()
     }
@@ -204,9 +205,9 @@ class McpWebSocketClient @Inject constructor(
 
         return McpResourceContent(
             uri = first?.get("uri")?.jsonPrimitive?.content ?: uri,
-            mimeType = first?.get("mimeType")?.jsonPrimitive?.contentOrNull,
-            text = first?.get("text")?.jsonPrimitive?.contentOrNull,
-            blob = first?.get("blob")?.jsonPrimitive?.contentOrNull
+            mimeType = first?.get("mimeType")?.jsonPrimitive?.content,
+            text = first?.get("text")?.jsonPrimitive?.content,
+            blob = first?.get("blob")?.jsonPrimitive?.content
         )
     }
 

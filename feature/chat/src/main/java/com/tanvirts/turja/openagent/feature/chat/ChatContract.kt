@@ -80,28 +80,28 @@ data class AttachmentItem(
 )
 
 sealed interface ConversationListEvent {
-    data class Search(val query: String) : ConversationListEvent()
-    data class FilterByMode(val mode: ConversationMode?) : ConversationListEvent()
-    data class ConversationClicked(val id: String) : ConversationListEvent()
-    data class TogglePin(val id: String) : ConversationListEvent()
-    data class DeleteConversation(val id: String) : ConversationListEvent()
-    data object NewChat : ConversationListEvent()
-    data object Refresh : ConversationListEvent()
-    data object DismissError : ConversationListEvent()
+    data class Search(val query: String) : ConversationListEvent
+    data class FilterByMode(val mode: ConversationMode?) : ConversationListEvent
+    data class ConversationClicked(val id: String) : ConversationListEvent
+    data class TogglePin(val id: String) : ConversationListEvent
+    data class DeleteConversation(val id: String) : ConversationListEvent
+    data object NewChat : ConversationListEvent
+    data object Refresh : ConversationListEvent
+    data object DismissError : ConversationListEvent
 }
 
 sealed interface ChatDetailEvent {
-    data class InputChanged(val text: String) : ChatDetailEvent()
-    data object SendMessage : ChatDetailEvent()
-    data object StopStreaming : ChatDetailEvent()
-    data class RegenerateFrom(val messageId: String) : ChatDetailEvent()
-    data object RetryLoad : ChatDetailEvent()
-    data object DismissError : ChatDetailEvent()
-    data object GoBack : ChatDetailEvent()
+    data class InputChanged(val text: String) : ChatDetailEvent
+    data object SendMessage : ChatDetailEvent
+    data object StopStreaming : ChatDetailEvent
+    data class RegenerateFrom(val messageId: String) : ChatDetailEvent
+    data object RetryLoad : ChatDetailEvent
+    data object DismissError : ChatDetailEvent
+    data object GoBack : ChatDetailEvent
 }
 
 sealed interface ChatNavigationEvent {
-    data class OpenChatDetail(val conversationId: String) : ChatNavigationEvent()
-    data object OpenNewChat : ChatNavigationEvent()
-    data object NavigateBack : ChatNavigationEvent()
+    data class OpenChatDetail(val conversationId: String) : ChatNavigationEvent
+    data object OpenNewChat : ChatNavigationEvent
+    data object NavigateBack : ChatNavigationEvent
 }

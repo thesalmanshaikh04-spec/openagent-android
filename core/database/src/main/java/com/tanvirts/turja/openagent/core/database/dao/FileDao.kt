@@ -50,4 +50,7 @@ interface FileDao {
 
     @Query("DELETE FROM files WHERE workspace_id = :workspaceId")
     suspend fun deleteByWorkspace(workspaceId: String)
+
+    @Query("SELECT * FROM files ORDER BY updated_at DESC")
+    fun observeAll(): Flow<List<FileEntity>>
 }

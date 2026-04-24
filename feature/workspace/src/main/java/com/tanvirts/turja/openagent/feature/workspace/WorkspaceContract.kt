@@ -70,34 +70,34 @@ data class DocumentChunkUi(
 enum class WorkspaceTab { FILES, NOTES }
 
 sealed interface WorkspaceDetailEvent {
-    data class Search(val query: String) : WorkspaceDetailEvent()
-    data class TabSelected(val tab: WorkspaceTab) : WorkspaceDetailEvent()
-    data class FileClicked(val fileId: String) : WorkspaceDetailEvent()
-    data class DeleteFile(val fileId: String) : WorkspaceDetailEvent()
-    data class NoteClicked(val noteId: String) : WorkspaceDetailEvent()
-    data class DeleteNote(val noteId: String) : WorkspaceDetailEvent()
-    data class CreateNote(val workspaceId: String) : WorkspaceDetailEvent()
-    data object Refresh : WorkspaceDetailEvent()
-    data object DismissError : WorkspaceDetailEvent()
+    data class Search(val query: String) : WorkspaceDetailEvent
+    data class TabSelected(val tab: WorkspaceTab) : WorkspaceDetailEvent
+    data class FileClicked(val fileId: String) : WorkspaceDetailEvent
+    data class DeleteFile(val fileId: String) : WorkspaceDetailEvent
+    data class NoteClicked(val noteId: String) : WorkspaceDetailEvent
+    data class DeleteNote(val noteId: String) : WorkspaceDetailEvent
+    data class CreateNote(val workspaceId: String) : WorkspaceDetailEvent
+    data object Refresh : WorkspaceDetailEvent
+    data object DismissError : WorkspaceDetailEvent
 }
 
 sealed interface NoteEditorEvent {
-    data class TitleChanged(val title: String) : NoteEditorEvent()
-    data class BodyChanged(val body: String) : NoteEditorEvent()
-    data class TagsChanged(val tags: String) : NoteEditorEvent()
-    data object Save : NoteEditorEvent()
-    data object GoBack : NoteEditorEvent()
-    data object RetryLoad : NoteEditorEvent()
+    data class TitleChanged(val title: String) : NoteEditorEvent
+    data class BodyChanged(val body: String) : NoteEditorEvent
+    data class TagsChanged(val tags: String) : NoteEditorEvent
+    data object Save : NoteEditorEvent
+    data object GoBack : NoteEditorEvent
+    data object RetryLoad : NoteEditorEvent
 }
 
 sealed interface DocumentViewerEvent {
-    data object RetryLoad : DocumentViewerEvent()
-    data object GoBack : DocumentViewerEvent()
+    data object RetryLoad : DocumentViewerEvent
+    data object GoBack : DocumentViewerEvent
 }
 
 sealed interface WorkspaceNavigationEvent {
-    data class OpenFile(val fileId: String) : WorkspaceNavigationEvent()
-    data class OpenNote(val workspaceId: String, val noteId: String) : WorkspaceNavigationEvent()
-    data class CreateNote(val workspaceId: String) : WorkspaceNavigationEvent()
-    data object NavigateBack : WorkspaceNavigationEvent()
+    data class OpenFile(val fileId: String) : WorkspaceNavigationEvent
+    data class OpenNote(val workspaceId: String, val noteId: String) : WorkspaceNavigationEvent
+    data class CreateNote(val workspaceId: String) : WorkspaceNavigationEvent
+    data object NavigateBack : WorkspaceNavigationEvent
 }

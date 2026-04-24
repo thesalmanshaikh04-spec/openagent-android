@@ -22,7 +22,7 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.MicOutline
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -171,7 +171,7 @@ fun ConversationCard(
 ) {
     val modeIcon = when (item.mode) {
         ConversationMode.CHAT -> Icons.Outlined.ChatBubbleOutline
-        ConversationMode.VOICE -> Icons.Outlined.MicOutline
+        ConversationMode.VOICE -> Icons.Outlined.Mic
         ConversationMode.RESEARCH -> Icons.Outlined.Science
     }
 

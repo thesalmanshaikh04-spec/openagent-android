@@ -31,7 +31,10 @@ suspend fun <T> withDefault(block: suspend CoroutineScope.() -> T): T =
 inline fun <T, R> Flow<T>.mapResult(
     crossinline transform: suspend (T) -> R
 ): Flow<AppResult<R>> =
-    map { AppResult.Success(transform(it)) }
+    map { value: T ->
+        val result: AppResult<R> = AppResult.Success(transform(value))
+        result
+    }
         .catch { e ->
             emit(AppResult.Error(AppError.Unknown(throwable = e)))
         }

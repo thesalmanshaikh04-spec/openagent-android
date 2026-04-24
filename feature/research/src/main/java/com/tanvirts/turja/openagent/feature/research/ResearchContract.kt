@@ -56,29 +56,29 @@ data class SourceViewerUiState(
 )
 
 sealed interface ResearchListEvent {
-    data class Search(val query: String) : ResearchListEvent()
-    data class SessionClicked(val id: String) : ResearchListEvent()
-    data class DeleteSession(val id: String) : ResearchListEvent()
-    data object NewResearch : ResearchListEvent()
-    data object Refresh : ResearchListEvent()
-    data object DismissError : ResearchListEvent()
+    data class Search(val query: String) : ResearchListEvent
+    data class SessionClicked(val id: String) : ResearchListEvent
+    data class DeleteSession(val id: String) : ResearchListEvent
+    data object NewResearch : ResearchListEvent
+    data object Refresh : ResearchListEvent
+    data object DismissError : ResearchListEvent
 }
 
 sealed interface ResearchSessionEvent {
-    data class SubmitQuery(val query: String) : ResearchSessionEvent()
-    data class ToggleSource(val sourceId: String) : ResearchSessionEvent()
-    data object ReResearch : ResearchSessionEvent()
-    data object ReSynthesize : ResearchSessionEvent()
-    data class ViewSource(val sourceId: String) : ResearchSessionEvent()
-    data object RetryLoad : ResearchSessionEvent()
-    data object DismissError : ResearchSessionEvent()
-    data object GoBack : ResearchSessionEvent()
-    data object CancelResearch : ResearchSessionEvent()
+    data class SubmitQuery(val query: String) : ResearchSessionEvent
+    data class ToggleSource(val sourceId: String) : ResearchSessionEvent
+    data object ReResearch : ResearchSessionEvent
+    data object ReSynthesize : ResearchSessionEvent
+    data class ViewSource(val sourceId: String) : ResearchSessionEvent
+    data object RetryLoad : ResearchSessionEvent
+    data object DismissError : ResearchSessionEvent
+    data object GoBack : ResearchSessionEvent
+    data object CancelResearch : ResearchSessionEvent
 }
 
 sealed interface ResearchNavigationEvent {
-    data class OpenSession(val sessionId: String) : ResearchNavigationEvent()
-    data class OpenSource(val sourceId: String) : ResearchNavigationEvent()
-    data object OpenNewResearch : ResearchNavigationEvent()
-    data object NavigateBack : ResearchNavigationEvent()
+    data class OpenSession(val sessionId: String) : ResearchNavigationEvent
+    data class OpenSource(val sourceId: String) : ResearchNavigationEvent
+    data object OpenNewResearch : ResearchNavigationEvent
+    data object NavigateBack : ResearchNavigationEvent
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -49,7 +50,7 @@ fun SchedulerDetailScreen(
         topBar = {
             AppTopBar(
                 title = "Job Detail",
-                navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+                navigationIcon = Icons.Default.ArrowBack,
                 onNavigationClick = { viewModel.onEvent(SchedulerDetailEvent.GoBack) },
                 accentColor = OpenAgentColors.EmberGold,
             )

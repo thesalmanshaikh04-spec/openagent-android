@@ -55,19 +55,19 @@ private fun ChatMessage.toOllama(): OllamaChatMessage {
         val parts = mutableListOf<JsonElement>()
         parts.add(
             buildJsonObject {
-                put("type", "text")
-                put("text", content)
+                put("type", JsonPrimitive("text"))
+                put("text", JsonPrimitive(content))
             }
         )
         images.forEach { img ->
             val imageUrl = img.base64?.let { "data:${img.mimeType};base64,$it" } ?: img.url ?: ""
             parts.add(
                 buildJsonObject {
-                    put("type", "image_url")
-                    putJsonObject("image_url") {
-                        put("url", imageUrl)
-                        put("detail", "auto")
-                    }
+                    put("type", JsonPrimitive("image_url"))
+                    put("image_url", buildJsonObject {
+                        put("url", JsonPrimitive(imageUrl))
+                        put("detail", JsonPrimitive("auto"))
+                    })
                 }
             )
         }

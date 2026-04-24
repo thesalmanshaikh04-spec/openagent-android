@@ -1,12 +1,16 @@
 package com.tanvirts.turja.openagent.feature.onboarding
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tanvirts.turja.openagent.core.common.dispatchers.DispatcherProvider
 import com.tanvirts.turja.openagent.core.common.model.ProviderType
 import com.tanvirts.turja.openagent.core.datastore.UserPreferencesRepository
 import com.tanvirts.turja.openagent.core.database.dao.ProviderProfileDao
+import com.tanvirts.turja.openagent.core.database.dao.WorkspaceDao
 import com.tanvirts.turja.openagent.core.database.entity.ProviderProfileEntity
+import com.tanvirts.turja.openagent.core.database.entity.WorkspaceEntity
+import com.tanvirts.turja.openagent.core.common.result.isError
 import com.tanvirts.turja.openagent.core.security.repository.SecretRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +26,7 @@ import javax.inject.Inject
 class OnboardingViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val providerProfileDao: ProviderProfileDao,
+    private val workspaceDao: WorkspaceDao,
     private val secretRepository: SecretRepository,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
@@ -82,7 +87,9 @@ class OnboardingViewModel @Inject constructor(
 
     private fun handleCompleteOnboarding() {
         val state = _uiState.value
+        Log.d("OnboardingVM", "handleCompleteOnboarding: provider=${state.selectedProviderType}, apiKey=${state.apiKey.isNotBlank()}, modelId=${state.modelId}")
         val providerType = state.selectedProviderType ?: run {
+            Log.e("OnboardingVM", "No provider selected!")
             _uiState.update { it.copy(error = "No provider selected") }
             return
         }
@@ -93,6 +100,7 @@ class OnboardingViewModel @Inject constructor(
             try {
                 val profileId = UUID.randomUUID().toString()
                 val now = Instant.now().toEpochMilli()
+                Log.d("OnboardingVM", "Creating profile: id=$profileId, type=${providerType.name}")
 
                 val entity = ProviderProfileEntity(
                     id = profileId,
@@ -111,27 +119,47 @@ class OnboardingViewModel @Inject constructor(
                     updatedAt = now,
                 )
                 providerProfileDao.insert(entity)
+                Log.d("OnboardingVM", "Profile inserted successfully")
+
+                val defaultWorkspaceId = "default_workspace"
+                if (workspaceDao.getById(defaultWorkspaceId) == null) {
+                    workspaceDao.insert(
+                        WorkspaceEntity(
+                            id = defaultWorkspaceId,
+                            name = "Default Workspace",
+                            description = "Your default workspace",
+                            createdAt = now,
+                            updatedAt = now,
+                        )
+                    )
+                    Log.d("OnboardingVM", "Default workspace created")
+                }
 
                 if (state.apiKey.isNotBlank()) {
+                    Log.d("OnboardingVM", "Storing API key for profile $profileId")
                     val result = secretRepository.store(
                         profileId = profileId,
                         alias = "api_key",
                         plaintext = state.apiKey,
                     )
                     if (result.isError()) {
+                        val errMsg = (result as com.tanvirts.turja.openagent.core.common.result.AppResult.Error).error.getDisplayMessage()
+                        Log.e("OnboardingVM", "Secret store failed: $errMsg")
                         _uiState.update {
                             it.copy(
                                 isProcessing = false,
-                                error = (result as com.tanvirts.turja.openagent.core.common.result.AppResult.Error).error.displayMessage,
+                                error = errMsg,
                             )
                         }
                         return@launch
                     }
+                    Log.d("OnboardingVM", "API key stored successfully")
                 }
 
                 userPreferencesRepository.setActiveProviderProfileId(profileId)
                 userPreferencesRepository.setLastUsedProviderType(providerType.name)
                 userPreferencesRepository.updateOnboardingCompleted(true)
+                Log.d("OnboardingVM", "Preferences updated, onboarding complete")
 
                 _uiState.update {
                     it.copy(
@@ -141,6 +169,7 @@ class OnboardingViewModel @Inject constructor(
                     )
                 }
             } catch (e: Exception) {
+                Log.e("OnboardingVM", "handleCompleteOnboarding FAILED", e)
                 _uiState.update { it.copy(isProcessing = false, error = e.message ?: "Failed to complete setup") }
             }
         }

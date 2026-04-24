@@ -46,24 +46,24 @@ data class ScheduleRunItem(
 )
 
 sealed interface SchedulerListEvent {
-    data class Search(val query: String) : SchedulerListEvent()
-    data class FilterEnabled(val enabled: Boolean?) : SchedulerListEvent()
-    data class JobClicked(val jobId: String) : SchedulerListEvent()
-    data class DeleteJob(val jobId: String) : SchedulerListEvent()
-    data class ToggleJob(val jobId: String, val enabled: Boolean) : SchedulerListEvent()
-    data object Refresh : SchedulerListEvent()
-    data object DismissError : SchedulerListEvent()
+    data class Search(val query: String) : SchedulerListEvent
+    data class FilterEnabled(val enabled: Boolean?) : SchedulerListEvent
+    data class JobClicked(val jobId: String) : SchedulerListEvent
+    data class DeleteJob(val jobId: String) : SchedulerListEvent
+    data class ToggleJob(val jobId: String, val enabled: Boolean) : SchedulerListEvent
+    data object Refresh : SchedulerListEvent
+    data object DismissError : SchedulerListEvent
 }
 
 sealed interface SchedulerDetailEvent {
-    data class ToggleEnabled(val enabled: Boolean) : SchedulerDetailEvent()
-    data object DeleteJob : SchedulerDetailEvent()
-    data object RetryLoad : SchedulerDetailEvent()
-    data object DismissError : SchedulerDetailEvent()
-    data object GoBack : SchedulerDetailEvent()
+    data class ToggleEnabled(val enabled: Boolean) : SchedulerDetailEvent
+    data object DeleteJob : SchedulerDetailEvent
+    data object RetryLoad : SchedulerDetailEvent
+    data object DismissError : SchedulerDetailEvent
+    data object GoBack : SchedulerDetailEvent
 }
 
 sealed interface SchedulerNavigationEvent {
-    data class OpenJob(val jobId: String) : SchedulerNavigationEvent()
-    data object NavigateBack : SchedulerNavigationEvent()
+    data class OpenJob(val jobId: String) : SchedulerNavigationEvent
+    data object NavigateBack : SchedulerNavigationEvent
 }

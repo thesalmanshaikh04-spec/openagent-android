@@ -52,7 +52,7 @@ fun FileAttachmentCard(
         AttachmentKind.Video -> MaterialTheme.colorScheme.tertiary
         AttachmentKind.Code -> MaterialTheme.colorScheme.primary
         AttachmentKind.Archive -> MaterialTheme.colorScheme.onSurfaceVariant
-        AttachmentKind.Other -> MaterialTheme.colorScheme.outline,
+        AttachmentKind.Other -> MaterialTheme.colorScheme.outline
     }
 
     Box(

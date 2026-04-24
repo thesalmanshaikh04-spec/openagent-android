@@ -8,6 +8,7 @@ import com.tanvirts.turja.openagent.search.api.SearchProvider
 import com.tanvirts.turja.openagent.search.api.model.SearchDepth
 import com.tanvirts.turja.openagent.search.api.model.SearchRequest
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import javax.inject.Inject
@@ -20,18 +21,18 @@ class WebSearchTool @Inject constructor() : Tool {
         name = name,
         description = "Search the web for information. Returns a list of results with titles, URLs, and snippets.",
         parameters = buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", buildJsonObject {
                 put("query", buildJsonObject {
-                    put("type", "string")
-                    put("description", "The search query")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("The search query"))
                 })
                 put("max_results", buildJsonObject {
-                    put("type", "integer")
-                    put("description", "Maximum number of results (default: 5, max: 10)")
+                    put("type", JsonPrimitive("integer"))
+                    put("description", JsonPrimitive("Maximum number of results (default: 5, max: 10)"))
                 })
             })
-            put("required", kotlinx.serialization.json.buildJsonArray { add("query") })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(JsonPrimitive("query")) })
         }
     )
 

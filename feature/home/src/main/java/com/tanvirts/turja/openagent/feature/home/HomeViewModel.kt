@@ -2,6 +2,7 @@ package com.tanvirts.turja.openagent.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.util.Log
 import com.tanvirts.turja.openagent.core.common.dispatchers.DispatcherProvider
 import com.tanvirts.turja.openagent.core.common.model.ConversationMode
 import com.tanvirts.turja.openagent.core.common.model.ProviderType
@@ -42,6 +43,7 @@ class HomeViewModel @Inject constructor(
     private var dashboardJob: Job? = null
 
     init {
+        Log.d("HomeViewModel", "init: ViewModel created, starting loadDashboard")
         loadDashboard()
     }
 
@@ -66,6 +68,12 @@ class HomeViewModel @Inject constructor(
             HomeEvent.BrowseFiles -> viewModelScope.launch {
                 _navigationEvents.emit(HomeNavigationEvent.OpenWorkspaceFiles)
             }
+            HomeEvent.OpenSettings -> viewModelScope.launch {
+                _navigationEvents.emit(HomeNavigationEvent.OpenSettings)
+            }
+            HomeEvent.OpenScheduler -> viewModelScope.launch {
+                _navigationEvents.emit(HomeNavigationEvent.OpenScheduler)
+            }
             HomeEvent.DismissError -> _uiState.update { it.copy(error = null) }
         }
     }
@@ -74,16 +82,19 @@ class HomeViewModel @Inject constructor(
         dashboardJob?.cancel()
         dashboardJob = viewModelScope.launch(dispatcherProvider.io) {
             try {
+                Log.d("HomeViewModel", "loadDashboard: starting flow collection")
                 val prefs = userPreferencesRepository.userPreferences
 
                 prefs.flatMapLatest { userPrefs ->
                     val greeting = buildGreeting()
+                    Log.d("HomeViewModel", "flatMapLatest: prefs emitted, greeting=$greeting")
 
                     combine(
                         conversationDao.observeAll(),
                         workspaceDao.observeActive(),
                         providerProfileDao.observeAll(),
                     ) { conversations, workspaces, providers ->
+                        Log.d("HomeViewModel", "combine emitted: ${conversations.size} convs, ${workspaces.size} ws, ${providers.size} provs")
                         val activeProfile = userPrefs.activeProviderProfileId?.let { id ->
                             providers.find { it.id == id }
                         }
@@ -139,6 +150,7 @@ class HomeViewModel @Inject constructor(
                     }
                 }.collect { }
             } catch (e: Exception) {
+                Log.e("HomeViewModel", "loadDashboard failed", e)
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -166,4 +178,6 @@ sealed interface HomeNavigationEvent {
     data object OpenNewVoiceChat : HomeNavigationEvent
     data object OpenNewResearch : HomeNavigationEvent
     data object OpenWorkspaceFiles : HomeNavigationEvent
+    data object OpenSettings : HomeNavigationEvent
+    data object OpenScheduler : HomeNavigationEvent
 }

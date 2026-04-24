@@ -41,13 +41,13 @@ data class VoiceSessionListItem(
 )
 
 sealed interface VoiceListEvent {
-    data class Search(val query: String) : VoiceListEvent()
-    data class SessionClicked(val id: String) : VoiceListEvent()
-    data class TogglePin(val id: String) : VoiceListEvent()
-    data class DeleteSession(val id: String) : VoiceListEvent()
-    data object NewVoiceSession : VoiceListEvent()
-    data object Refresh : VoiceListEvent()
-    data object DismissError : VoiceListEvent()
+    data class Search(val query: String) : VoiceListEvent
+    data class SessionClicked(val id: String) : VoiceListEvent
+    data class TogglePin(val id: String) : VoiceListEvent
+    data class DeleteSession(val id: String) : VoiceListEvent
+    data object NewVoiceSession : VoiceListEvent
+    data object Refresh : VoiceListEvent
+    data object DismissError : VoiceListEvent
 }
 
 @HiltViewModel

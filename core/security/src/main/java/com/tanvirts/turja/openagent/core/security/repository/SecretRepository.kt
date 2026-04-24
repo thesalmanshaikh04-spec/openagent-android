@@ -37,35 +37,37 @@ class SecretRepositoryImpl @Inject constructor(
         profileId: String,
         alias: String,
         plaintext: String
-    ): AppResult<SecretRef> = try {
-        val existing = secretRefDao.getByProfileAndAlias(profileId, alias)
-        if (existing != null) {
-            return@try AppResult.Error(
-                AppError.InvalidConfig("alias", "Secret with alias '$alias' already exists for this profile")
-            )
-        }
-        val encryptedBlob = cryptoHelper.encrypt(plaintext)
-        val now = Instant.now().toEpochMilli()
-        val id = UUID.randomUUID().toString()
-        val entity = SecretRefEntity(
-            id = id,
-            profileId = profileId,
-            alias = alias,
-            encryptedBlob = encryptedBlob,
-            createdAt = now,
-            updatedAt = now
-        )
-        secretRefDao.insert(entity)
-        AppResult.Success(
-            SecretRef(
+    ): AppResult<SecretRef> {
+        return try {
+            val existing = secretRefDao.getByProfileAndAlias(profileId, alias)
+            if (existing != null) {
+                return AppResult.Error(
+                    AppError.InvalidConfig("alias", "Secret with alias '$alias' already exists for this profile")
+                )
+            }
+            val encryptedBlob = cryptoHelper.encrypt(plaintext)
+            val now = Instant.now().toEpochMilli()
+            val id = UUID.randomUUID().toString()
+            val entity = SecretRefEntity(
                 id = id,
                 profileId = profileId,
                 alias = alias,
-                decryptedValue = plaintext
+                encryptedBlob = encryptedBlob,
+                createdAt = now,
+                updatedAt = now
             )
-        )
-    } catch (e: Exception) {
-        AppResult.Error(AppError.Storage(e.message ?: "Failed to store secret"))
+            secretRefDao.insert(entity)
+            AppResult.Success(
+                SecretRef(
+                    id = id,
+                    profileId = profileId,
+                    alias = alias,
+                    decryptedValue = plaintext
+                )
+            )
+        } catch (e: Exception) {
+            AppResult.Error(AppError.Storage(e.message ?: "Failed to store secret"))
+        }
     }
 
     override suspend fun retrieve(id: String): AppResult<SecretRef> = try {

@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -56,7 +58,7 @@ fun WorkspaceDetailScreen(
         topBar = {
             AppTopBar(
                 title = uiState.workspaceName.ifBlank { "Workspace" },
-                navigationIcon = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                navigationIcon = Icons.Default.ArrowBack,
                 onNavigationClick = onNavigateBack,
                 accentColor = OpenAgentColors.SlateElevated,
             )
@@ -139,7 +141,7 @@ fun WorkspaceDetailScreen(
                                                 EmptyState(
                                                     title = "No Results",
                                                     message = "No files match \"${uiState.searchQuery}\"",
-                                                    icon = androidx.compose.material.icons.Icons.Outlined.Search,
+                                                    icon = Icons.Outlined.Search,
                                                 )
                                             }
                                         }

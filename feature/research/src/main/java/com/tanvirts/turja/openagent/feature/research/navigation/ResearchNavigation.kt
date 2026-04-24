@@ -8,6 +8,7 @@ import com.tanvirts.turja.openagent.feature.research.ResearchListScreen
 import com.tanvirts.turja.openagent.feature.research.ResearchSessionRoute
 import com.tanvirts.turja.openagent.feature.research.ResearchSessionScreen
 import com.tanvirts.turja.openagent.feature.research.SourceViewerRoute
+import com.tanvirts.turja.openagent.feature.research.SourceViewerScreen
 
 fun NavGraphBuilder.researchGraph(
     onNavigateToSession: (String) -> Unit,
@@ -26,6 +27,12 @@ fun NavGraphBuilder.researchGraph(
         ResearchSessionScreen(
             onNavigateBack = onNavigateBack,
             onNavigateToSource = onNavigateToSource,
+        )
+    }
+
+    composable<SourceViewerRoute> {
+        SourceViewerScreen(
+            onNavigateBack = onNavigateBack,
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.tanvirts.turja.openagent.provider.anthropic.dto
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable

@@ -7,6 +7,7 @@ import com.tanvirts.turja.openagent.provider.api.model.FunctionTool
 import com.tanvirts.turja.openagent.search.api.SearchProvider
 import com.tanvirts.turja.openagent.search.api.model.FetchRequest
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import javax.inject.Inject
@@ -19,18 +20,18 @@ class WebFetchTool @Inject constructor() : Tool {
         name = name,
         description = "Fetch and extract the content of a web page by URL. Returns the page title, text content, and links.",
         parameters = buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", buildJsonObject {
                 put("url", buildJsonObject {
-                    put("type", "string")
-                    put("description", "The URL of the web page to fetch")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("The URL of the web page to fetch"))
                 })
                 put("max_characters", buildJsonObject {
-                    put("type", "integer")
-                    put("description", "Optional maximum characters to extract (default: no limit)")
+                    put("type", JsonPrimitive("integer"))
+                    put("description", JsonPrimitive("Optional maximum characters to extract (default: no limit)"))
                 })
             })
-            put("required", kotlinx.serialization.json.buildJsonArray { add("url") })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(JsonPrimitive("url")) })
         }
     )
 

@@ -102,8 +102,9 @@ class CustomSearchProvider @Inject constructor(
                         emptyList()
                     }
 
-                    val content = if (request.maxCharacters != null) {
-                        doc.body()?.text()?.take(request.maxCharacters) ?: ""
+                    val maxChars = request.maxCharacters
+                    val content = if (maxChars != null) {
+                        doc.body()?.text()?.take(maxChars) ?: ""
                     } else {
                         doc.body()?.text() ?: ""
                     }

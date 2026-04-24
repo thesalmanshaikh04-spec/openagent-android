@@ -8,8 +8,10 @@ import com.tanvirts.turja.openagent.core.database.dao.NoteDao
 import com.tanvirts.turja.openagent.core.database.entity.NoteEntity
 import com.tanvirts.turja.openagent.provider.api.model.FunctionTool
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.Instant
@@ -26,25 +28,25 @@ class NoteCreateTool @Inject constructor(
         name = name,
         description = "Create a new note in the current workspace. Returns the created note's ID.",
         parameters = buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", buildJsonObject {
                 put("title", buildJsonObject {
-                    put("type", "string")
-                    put("description", "Title of the note")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("Title of the note"))
                 })
                 put("body", buildJsonObject {
-                    put("type", "string")
-                    put("description", "Content/body of the note")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("Content/body of the note"))
                 })
                 put("tags", buildJsonObject {
-                    put("type", "array")
-                    put("items", buildJsonObject { put("type", "string") })
-                    put("description", "Optional tags for categorization")
+                    put("type", JsonPrimitive("array"))
+                    put("items", buildJsonObject { put("type", JsonPrimitive("string")) })
+                    put("description", JsonPrimitive("Optional tags for categorization"))
                 })
             })
             put("required", kotlinx.serialization.json.buildJsonArray {
-                add("title")
-                add("body")
+                add(JsonPrimitive("title"))
+                add(JsonPrimitive("body"))
             })
         }
     )

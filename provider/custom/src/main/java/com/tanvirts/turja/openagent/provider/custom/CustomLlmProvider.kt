@@ -91,9 +91,10 @@ class CustomLlmProvider(
     }
 
     private fun buildFullUrl(endpoint: String): String {
-        val base = config.baseUrl.ensureTrailingSlash()
+        if (endpoint.isBlank()) return config.baseUrl.trimEnd('/')
+        val base = config.baseUrl.trimEnd('/')
         val path = endpoint.trimStart('/')
-        return "$base$path"
+        return "$base/$path"
     }
 
     private fun String.ensureTrailingSlash(): String =

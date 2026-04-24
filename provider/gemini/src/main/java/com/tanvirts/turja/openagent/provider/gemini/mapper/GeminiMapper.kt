@@ -69,7 +69,7 @@ private fun ChatMessage.toGemini(): GeminiContent {
                 functionResponse = com.tanvirts.turja.openagent.provider.gemini.dto.GeminiFunctionResponse(
                     name = name ?: "",
                     response = kotlinx.serialization.json.buildJsonObject {
-                        put("result", content)
+                        put("result", kotlinx.serialization.json.JsonPrimitive(content))
                     }
                 )
             )
@@ -95,12 +95,13 @@ private fun ChatMessage.toGemini(): GeminiContent {
             parts.add(GeminiPart(text = content))
         }
         images.forEach { img ->
-            if (img.base64 != null) {
+            val b64 = img.base64
+            if (b64 != null) {
                 parts.add(
                     GeminiPart(
                         inlineData = GeminiInlineData(
                             mimeType = img.mimeType,
-                            data = img.base64
+                            data = b64
                         )
                     )
                 )

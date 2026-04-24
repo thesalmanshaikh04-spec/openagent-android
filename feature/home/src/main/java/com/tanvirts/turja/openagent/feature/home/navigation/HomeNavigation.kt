@@ -13,6 +13,8 @@ fun NavGraphBuilder.homeGraph(
     onNavigateToNewVoiceChat: () -> Unit,
     onNavigateToNewResearch: () -> Unit,
     onNavigateToWorkspaceFiles: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToScheduler: () -> Unit,
 ) {
     composable<HomeRoute> {
         HomeScreen(
@@ -22,6 +24,8 @@ fun NavGraphBuilder.homeGraph(
             onNavigateToNewVoiceChat = onNavigateToNewVoiceChat,
             onNavigateToNewResearch = onNavigateToNewResearch,
             onNavigateToWorkspaceFiles = onNavigateToWorkspaceFiles,
+            onNavigateToSettings = onNavigateToSettings,
+            onNavigateToScheduler = onNavigateToScheduler,
         )
     }
 }

@@ -64,15 +64,11 @@ object CustomModule {
         httpClientFactory: HttpClientFactory,
         config: CustomProviderConfig
     ): OkHttpClient {
-        val authInterceptor = if (config.apiKey.isNotEmpty()) {
-            AuthInterceptor(
-                headerName = config.authHeaderName,
-                valuePrefix = config.authValuePrefix,
-                credentialProvider = { config.apiKey }
-            )
-        } else {
-            null
-        }
+        val authInterceptor = AuthInterceptor(
+            headerName = config.authHeaderName,
+            valuePrefix = config.authValuePrefix,
+            credentialProvider = { config.apiKey.ifBlank { null } }
+        )
 
         val clientConfig = HttpClientConfig(
             connectTimeout = config.connectTimeoutSeconds,
@@ -81,7 +77,7 @@ object CustomModule {
             connectTimeoutUnit = TimeUnit.SECONDS,
             readTimeoutUnit = TimeUnit.SECONDS,
             writeTimeoutUnit = TimeUnit.SECONDS,
-            interceptors = listOfNotNull(authInterceptor),
+            interceptors = listOf(authInterceptor),
             retryOnConnectionFailure = true,
             enableLogging = true
         )
@@ -96,15 +92,11 @@ object CustomModule {
         httpClientFactory: HttpClientFactory,
         config: CustomProviderConfig
     ): OkHttpClient {
-        val authInterceptor = if (config.apiKey.isNotEmpty()) {
-            AuthInterceptor(
-                headerName = config.authHeaderName,
-                valuePrefix = config.authValuePrefix,
-                credentialProvider = { config.apiKey }
-            )
-        } else {
-            null
-        }
+        val authInterceptor = AuthInterceptor(
+            headerName = config.authHeaderName,
+            valuePrefix = config.authValuePrefix,
+            credentialProvider = { config.apiKey.ifBlank { null } }
+        )
 
         val clientConfig = HttpClientConfig(
             connectTimeout = config.connectTimeoutSeconds,
@@ -113,9 +105,9 @@ object CustomModule {
             connectTimeoutUnit = TimeUnit.SECONDS,
             readTimeoutUnit = TimeUnit.SECONDS,
             writeTimeoutUnit = TimeUnit.SECONDS,
-            interceptors = listOfNotNull(authInterceptor),
+            interceptors = listOf(authInterceptor),
             retryOnConnectionFailure = true,
-            enableLogging = true
+            enableLogging = false
         )
 
         return httpClientFactory.create(clientConfig)

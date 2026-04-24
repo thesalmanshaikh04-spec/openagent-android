@@ -59,19 +59,18 @@ sealed class AppError {
         val message: String = "An unexpected error occurred"
     ) : AppError()
 
-    val displayMessage: String
-        get() = when (this) {
-            is Auth -> message
-            is Network -> "Network error${if (code != null) " ($code)" else ""}: $message"
-            is Timeout -> message
-            is RateLimit -> message
-            is ModelUnavailable -> "Model '$modelId' is unavailable: $message"
-            is ToolSchema -> "Tool '$toolName': $message"
-            is InvalidConfig -> "Invalid $field: $message"
-            is Parsing -> message
-            is Storage -> message
-            is Permission -> "Permission required: $permission"
-            is Cancelled -> message
-            is Unknown -> throwable?.message ?: message
-        }
+    fun getDisplayMessage(): String = when (this) {
+        is Auth -> message
+        is Network -> "Network error${if (code != null) " ($code)" else ""}: $message"
+        is Timeout -> message
+        is RateLimit -> message
+        is ModelUnavailable -> "Model '$modelId' is unavailable: $message"
+        is ToolSchema -> "Tool '$toolName': $message"
+        is InvalidConfig -> "Invalid $field: $message"
+        is Parsing -> message
+        is Storage -> message
+        is Permission -> "Permission required: $permission"
+        is Cancelled -> message
+        is Unknown -> throwable?.message ?: message
+    }
 }

@@ -12,6 +12,7 @@ import com.tanvirts.turja.openagent.core.database.entity.ScheduleJobEntity
 import com.tanvirts.turja.openagent.provider.api.model.FunctionTool
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.Instant
@@ -28,24 +29,24 @@ class ScheduleCreateTool @Inject constructor(
         name = name,
         description = "Create a scheduled job that runs a prompt at a specified interval. Returns the job ID.",
         parameters = buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", buildJsonObject {
                 put("prompt", buildJsonObject {
-                    put("type", "string")
-                    put("description", "The prompt or task to execute on schedule")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("The prompt or task to execute on schedule"))
                 })
                 put("interval", buildJsonObject {
-                    put("type", "string")
-                    put("description", "Interval: ONE_TIME, HOURLY, DAILY, WEEKLY, MONTHLY")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("Interval: ONE_TIME, HOURLY, DAILY, WEEKLY, MONTHLY"))
                 })
                 put("job_type", buildJsonObject {
-                    put("type", "string")
-                    put("description", "Type: RUN_PROMPT (default), RUN_RESEARCH, RUN_WORKSPACE_SUMMARY")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("Type: RUN_PROMPT (default), RUN_RESEARCH, RUN_WORKSPACE_SUMMARY"))
                 })
             })
             put("required", kotlinx.serialization.json.buildJsonArray {
-                add("prompt")
-                add("interval")
+                add(JsonPrimitive("prompt"))
+                add(JsonPrimitive("interval"))
             })
         }
     )

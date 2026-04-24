@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -75,17 +76,12 @@ fun OnboardingScreen(
                     onGetStarted = { viewModel.onEvent(OnboardingEvent.NextStep) },
                 )
 
-                OnboardingStep.PROVIDER_SELECTION -> {
-                    val provider = state.selectedProviderType
-                    if (provider != null) {
-                        ProviderSelectionScreen(
-                            selectedProvider = provider,
-                            onProviderSelected = { viewModel.onEvent(OnboardingEvent.ProviderSelected(it)) },
-                            onNext = { viewModel.onEvent(OnboardingEvent.NextStep) },
-                            onBack = { viewModel.onEvent(OnboardingEvent.PreviousStep) },
-                        )
-                    }
-                }
+                OnboardingStep.PROVIDER_SELECTION -> ProviderSelectionScreen(
+                    selectedProvider = state.selectedProviderType,
+                    onProviderSelected = { viewModel.onEvent(OnboardingEvent.ProviderSelected(it)) },
+                    onNext = { viewModel.onEvent(OnboardingEvent.NextStep) },
+                    onBack = { viewModel.onEvent(OnboardingEvent.PreviousStep) },
+                )
 
                 OnboardingStep.API_KEY_SETUP -> {
                     val provider = state.selectedProviderType ?: return@AnimatedContent
@@ -126,6 +122,21 @@ fun OnboardingScreen(
                 OnboardingStep.COMPLETE -> OnboardingCompleteScreen(
                     onFinish = onFinish,
                     providerName = state.providerName,
+                )
+            }
+        }
+
+        if (state.error != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(OpenAgentColors.RustRed.copy(alpha = 0.15f))
+                    .padding(16.dp),
+            ) {
+                Text(
+                    text = state.error!!,
+                    color = OpenAgentColors.RustRed,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }

@@ -5,6 +5,7 @@ import com.tanvirts.turja.openagent.core.tools.ToolContext
 import com.tanvirts.turja.openagent.core.tools.ToolResult
 import com.tanvirts.turja.openagent.provider.api.model.FunctionTool
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.objecthunter.exp4j.ExpressionBuilder
@@ -18,14 +19,14 @@ class CalculatorTool @Inject constructor() : Tool {
         name = name,
         description = "Evaluate a mathematical expression. Supports +, -, *, /, ^, %, parentheses, and functions: sin, cos, tan, sqrt, log, ln, abs, ceil, floor, max, min. Constants: pi, e.",
         parameters = buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", buildJsonObject {
                 put("expression", buildJsonObject {
-                    put("type", "string")
-                    put("description", "The mathematical expression to evaluate, e.g. \"2 + 3 * 4\" or \"sqrt(144) + pi\"")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("The mathematical expression to evaluate, e.g. \"2 + 3 * 4\" or \"sqrt(144) + pi\""))
                 })
             })
-            put("required", kotlinx.serialization.json.buildJsonArray { add("expression") })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(JsonPrimitive("expression")) })
         }
     )
 

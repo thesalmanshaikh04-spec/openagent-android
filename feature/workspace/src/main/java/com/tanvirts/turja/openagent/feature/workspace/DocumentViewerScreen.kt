@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import com.tanvirts.turja.openagent.core.designsystem.component.AppTopBar
 import com.tanvirts.turja.openagent.core.designsystem.component.ErrorState
 import com.tanvirts.turja.openagent.core.designsystem.component.LoadingState
@@ -51,7 +53,7 @@ fun DocumentViewerScreen(
         topBar = {
             AppTopBar(
                 title = uiState.fileName.ifBlank { "Document" },
-                navigationIcon = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                navigationIcon = Icons.Default.ArrowBack,
                 onNavigationClick = { viewModel.onEvent(DocumentViewerEvent.GoBack) },
                 accentColor = OpenAgentColors.SlateElevated,
             )

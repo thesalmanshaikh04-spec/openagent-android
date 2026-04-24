@@ -185,6 +185,21 @@ class ChatDetailViewModel @Inject constructor(
         chatJob = viewModelScope.launch(dispatcherProvider.io) {
             try {
                 val now = System.currentTimeMillis()
+
+                var conversation = conversationDao.getById(conversationId)
+                if (conversation == null) {
+                    val defaultWorkspaceId = "default_workspace"
+                    conversation = ConversationEntity(
+                        id = conversationId,
+                        workspaceId = defaultWorkspaceId,
+                        title = text.take(50).ifEmpty { "New Chat" },
+                        mode = ConversationMode.CHAT.name,
+                        createdAt = now,
+                        updatedAt = now,
+                    )
+                    conversationDao.insert(conversation)
+                }
+
                 val userMsgId = java.util.UUID.randomUUID().toString()
 
                 messageDao.insert(
@@ -199,7 +214,8 @@ class ChatDetailViewModel @Inject constructor(
                 )
 
                 conversationDao.update(
-                    (conversationDao.getById(conversationId) ?: return@launch).copy(
+                    conversation.copy(
+                        title = if (conversation.title == "New Chat") text.take(50) else conversation.title,
                         updatedAt = now,
                     )
                 )

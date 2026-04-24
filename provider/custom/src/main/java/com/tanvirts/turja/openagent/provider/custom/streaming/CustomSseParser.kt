@@ -1,5 +1,6 @@
 package com.tanvirts.turja.openagent.provider.custom.streaming
 
+import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -45,16 +46,22 @@ class CustomSseParser(
                     return
                 }
 
+                val source = response.body?.source() ?: run {
+                    close(IOException("Empty response body"))
+                    return
+                }
+
                 try {
-                    val source = response.body?.source() ?: run {
-                        close(IOException("Empty response body"))
-                        return
-                    }
-
                     var currentData = StringBuilder()
+                    var chunkCount = 0
 
-                    while (!source.exhausted()) {
-                        val line = source.readUtf8Line() ?: continue
+                    while (true) {
+                        val line = try {
+                            source.readUtf8Line()
+                        } catch (e: Exception) {
+                            Log.w("SSEParser", "Error reading line after $chunkCount chunks", e)
+                            break
+                        } ?: break
 
                         when {
                             line.startsWith("data: ") -> {
@@ -65,9 +72,15 @@ class CustomSseParser(
                                 currentData.append(data)
                             }
                             line.isEmpty() && currentData.isNotEmpty() -> {
-                                val parsed = parser(currentData.toString())
-                                if (parsed != null) {
-                                    trySend(parsed)
+                                val jsonStr = currentData.toString()
+                                try {
+                                    val parsed = parser(jsonStr)
+                                    if (parsed != null) {
+                                        trySend(parsed)
+                                        chunkCount++
+                                    }
+                                } catch (e: Exception) {
+                                    Log.w("SSEParser", "Parse error on chunk $chunkCount: ${e.message}")
                                 }
                                 currentData = StringBuilder()
                             }
@@ -80,12 +93,17 @@ class CustomSseParser(
                     }
 
                     if (currentData.isNotEmpty()) {
-                        val parsed = parser(currentData.toString())
-                        if (parsed != null) {
-                            trySend(parsed)
-                        }
+                        try {
+                            val parsed = parser(currentData.toString())
+                            if (parsed != null) {
+                                trySend(parsed)
+                            }
+                        } catch (_: Exception) {}
                     }
+
+                    Log.d("SSEParser", "Stream completed, $chunkCount chunks processed")
                 } catch (e: Exception) {
+                    Log.e("SSEParser", "Stream error", e)
                     close(e)
                 } finally {
                     response.close()

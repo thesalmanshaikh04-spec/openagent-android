@@ -9,6 +9,7 @@ import com.tanvirts.turja.openagent.core.database.entity.NoteEntity
 import com.tanvirts.turja.openagent.provider.api.model.FunctionTool
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import javax.inject.Inject
@@ -24,14 +25,14 @@ class WorkspaceSearchTool @Inject constructor(
         name = name,
         description = "Search notes in the current workspace by keyword. Returns matching note titles, snippets, and IDs.",
         parameters = buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", buildJsonObject {
                 put("query", buildJsonObject {
-                    put("type", "string")
-                    put("description", "Search query to match against note titles and body content")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("Search query to match against note titles and body content"))
                 })
             })
-            put("required", kotlinx.serialization.json.buildJsonArray { add("query") })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(JsonPrimitive("query")) })
         }
     )
 

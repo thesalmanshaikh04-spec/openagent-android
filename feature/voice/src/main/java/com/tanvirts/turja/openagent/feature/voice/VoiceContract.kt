@@ -47,19 +47,19 @@ data class VoiceToolCallItem(
 )
 
 sealed interface VoiceChatEvent {
-    data object ToggleListening : VoiceChatEvent()
-    data object StopSpeaking : VoiceChatEvent()
-    data object StopStreaming : VoiceChatEvent()
-    data object TogglePause : VoiceChatEvent()
-    data object RetryLoad : VoiceChatEvent()
-    data object DismissError : VoiceChatEvent()
-    data object GoBack : VoiceChatEvent()
-    data object NewVoiceSession : VoiceChatEvent()
-    data class DeleteSession(val conversationId: String) : VoiceChatEvent()
+    data object ToggleListening : VoiceChatEvent
+    data object StopSpeaking : VoiceChatEvent
+    data object StopStreaming : VoiceChatEvent
+    data object TogglePause : VoiceChatEvent
+    data object RetryLoad : VoiceChatEvent
+    data object DismissError : VoiceChatEvent
+    data object GoBack : VoiceChatEvent
+    data object NewVoiceSession : VoiceChatEvent
+    data class DeleteSession(val conversationId: String) : VoiceChatEvent
 }
 
 sealed interface VoiceNavigationEvent {
-    data class OpenVoiceSession(val conversationId: String) : VoiceNavigationEvent()
-    data object OpenNewVoiceSession : VoiceNavigationEvent()
-    data object NavigateBack : VoiceNavigationEvent()
+    data class OpenVoiceSession(val conversationId: String) : VoiceNavigationEvent
+    data object OpenNewVoiceSession : VoiceNavigationEvent
+    data object NavigateBack : VoiceNavigationEvent
 }

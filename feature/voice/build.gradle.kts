@@ -36,6 +36,8 @@ dependencies {
     implementation(project(":core:database"))
     implementation(project(":core:tools"))
     implementation(project(":provider:api"))
+    implementation(project(":search:api"))
+    implementation(project(":core:mcp"))
     implementation(project(":speech:api"))
 
     implementation(libs.core.ktx)

@@ -9,6 +9,7 @@ import com.tanvirts.turja.openagent.provider.api.model.FunctionTool
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.Instant
@@ -25,14 +26,14 @@ class NoteReadTool @Inject constructor(
         name = name,
         description = "Read a note by its ID. Returns the note's title, body, tags, and timestamps.",
         parameters = buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", buildJsonObject {
                 put("note_id", buildJsonObject {
-                    put("type", "string")
-                    put("description", "The ID of the note to read")
+                    put("type", JsonPrimitive("string"))
+                    put("description", JsonPrimitive("The ID of the note to read"))
                 })
             })
-            put("required", kotlinx.serialization.json.buildJsonArray { add("note_id") })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(JsonPrimitive("note_id")) })
         }
     )
 

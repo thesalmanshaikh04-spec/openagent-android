@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tanvirts.turja.openagent.core.designsystem.theme.ComponentShapes
 
 enum class ProviderStatus { Connected, Disconnected, Error, Loading }
 

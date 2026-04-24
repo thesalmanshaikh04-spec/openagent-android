@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -46,7 +47,7 @@ fun ToolCallCard(
             ToolCallStatus.Running -> MaterialTheme.colorScheme.tertiary
             ToolCallStatus.Success -> Color(0xFF38B5A0)
             ToolCallStatus.Error -> MaterialTheme.colorScheme.error
-            ToolCallStatus.Pending -> MaterialTheme.colorScheme.outline,
+            ToolCallStatus.Pending -> MaterialTheme.colorScheme.outline
         },
         animationSpec = tween(300),
         label = "tool_status_color",
