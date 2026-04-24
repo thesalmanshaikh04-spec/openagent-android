@@ -127,6 +127,12 @@ private fun ChatMessagesContent(
                 items = state.messages,
                 key = { it.id },
             ) { message ->
+                val isStreamingAssistant = message.role == MessageRole.ASSISTANT &&
+                    state.isStreaming &&
+                    state.messages.indexOf(message) == state.messages.lastIndex
+
+                if (isStreamingAssistant) return@items
+
                 val isLastAssistant = message.role == MessageRole.ASSISTANT &&
                     state.messages.indexOf(message) == state.messages.lastIndex &&
                     !state.isStreaming
