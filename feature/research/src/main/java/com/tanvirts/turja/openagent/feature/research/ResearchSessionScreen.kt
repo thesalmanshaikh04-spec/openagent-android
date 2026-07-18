@@ -1,6 +1,8 @@
 package com.tanvirts.turja.openagent.feature.research
 
+import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,12 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.tanvirts.turja.openagent.core.common.model.ResearchStatus
 import com.tanvirts.turja.openagent.core.designsystem.component.AppTopBar
 import com.tanvirts.turja.openagent.core.designsystem.component.ErrorState
+import com.tanvirts.turja.openagent.core.designsystem.component.HeroHeader
 import com.tanvirts.turja.openagent.core.designsystem.component.LoadingState
 import com.tanvirts.turja.openagent.core.designsystem.theme.OpenAgentColors
 import com.tanvirts.turja.openagent.core.designsystem.theme.OpenAgentGradients
@@ -45,6 +50,7 @@ fun ResearchSessionScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val navigationEvents = viewModel.navigationEvents
+    val context = LocalContext.current
 
     var queryText by remember { mutableStateOf("") }
 
@@ -65,6 +71,33 @@ fun ResearchSessionScreen(
                 navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
                 onNavigationClick = { viewModel.onEvent(ResearchSessionEvent.GoBack) },
                 accentColor = OpenAgentColors.SoftViolet,
+                actionIcon = if (uiState.status == ResearchStatus.COMPLETE && uiState.summary.isNotBlank()) {
+                    Icons.Filled.Share
+                } else null,
+                onActionClick = if (uiState.status == ResearchStatus.COMPLETE && uiState.summary.isNotBlank()) {
+                    {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, uiState.query)
+                            putExtra(
+                                Intent.EXTRA_TEXT,
+                                buildString {
+                                    appendLine("# ${uiState.query}")
+                                    appendLine()
+                                    appendLine(uiState.summary)
+                                    if (uiState.sources.isNotEmpty()) {
+                                        appendLine()
+                                        appendLine("## Sources")
+                                        uiState.sources.take(10).forEach { src ->
+                                            appendLine("- [${src.title}](${src.url})")
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, "Share Research"))
+                    }
+                } else null,
             )
         },
     ) { padding ->
@@ -103,34 +136,25 @@ fun ResearchSessionScreen(
                                     status = uiState.status,
                                     modifier = Modifier.padding(vertical = 8.dp),
                                 )
-                            } else if (uiState.status == ResearchStatus.COMPLETE) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = "Research Complete",
-                                        style = MaterialTheme.typography.labelMedium.copy(
-                                            color = OpenAgentColors.TealGlow,
-                                            fontWeight = FontWeight.SemiBold,
-                                        ),
-                                    )
-
-                                    Spacer(modifier = Modifier.weight(1f))
-
-                                    IconButton(
-                                        onClick = { viewModel.onEvent(ResearchSessionEvent.ReResearch) },
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Refresh,
-                                            contentDescription = "Re-research",
-                                            tint = OpenAgentColors.SoftViolet,
-                                        )
-                                    }
-                                }
                             }
 
                             LazyColumn(modifier = Modifier.weight(1f)) {
+                                // Hero header on completed research.
+                                if (uiState.status == ResearchStatus.COMPLETE) {
+                                    item {
+                                        HeroHeader(
+                                            title = uiState.query,
+                                            subtitle = if (uiState.summary.isNotBlank()) {
+                                                uiState.summary.take(160) + if (uiState.summary.length > 160) "…" else ""
+                                            } else null,
+                                            categoryBadge = "Research",
+                                            sourceCount = uiState.totalSourceCount,
+                                            accentColor = OpenAgentColors.SoftViolet,
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                        )
+                                    }
+                                }
+
                                 if (uiState.summary.isNotBlank() || uiState.isStreamingSummary) {
                                     item {
                                         ResearchSummarySection(
@@ -143,14 +167,38 @@ fun ResearchSessionScreen(
 
                                     if (uiState.sources.isNotEmpty()) {
                                         item {
-                                            Text(
-                                                text = "Sources (${uiState.selectedSourceCount}/${uiState.totalSourceCount})",
-                                                style = MaterialTheme.typography.titleSmall.copy(
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = OpenAgentColors.SoftViolet,
+                                            Row(
+                                                modifier = Modifier.padding(
+                                                    start = 16.dp, end = 16.dp,
+                                                    top = 16.dp, bottom = 8.dp,
                                                 ),
-                                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-                                            )
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                Text(
+                                                    text = "Sources",
+                                                    style = MaterialTheme.typography.titleSmall.copy(
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = OpenAgentColors.SoftViolet,
+                                                    ),
+                                                )
+                                                Text(
+                                                    text = "(${uiState.selectedSourceCount}/${uiState.totalSourceCount})",
+                                                    style = MaterialTheme.typography.labelMedium.copy(
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    ),
+                                                )
+                                                Spacer(Modifier.weight(1f))
+                                                IconButton(
+                                                    onClick = { viewModel.onEvent(ResearchSessionEvent.ReResearch) },
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Filled.Refresh,
+                                                        contentDescription = "Re-research",
+                                                        tint = OpenAgentColors.SoftViolet,
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }

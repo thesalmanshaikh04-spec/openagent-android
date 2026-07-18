@@ -40,3 +40,51 @@ data class McpResourceContent(
     val text: String? = null,
     val blob: String? = null
 )
+
+/**
+ * One server-defined prompt template. Arguments are the variables the
+ * template accepts (name + description + required flag).
+ *
+ * Added in Phase 6.
+ */
+@Serializable
+data class McpPrompt(
+    val name: String,
+    val description: String = "",
+    val arguments: List<McpPromptArgument> = emptyList(),
+)
+
+@Serializable
+data class McpPromptArgument(
+    val name: String,
+    val description: String = "",
+    val required: Boolean = false,
+)
+
+/**
+ * Rendered prompt content returned by `prompts/get`. [messages] is a list
+ * of role/content pairs ready to drop into an LLM chat request.
+ *
+ * Added in Phase 6.
+ */
+@Serializable
+data class McpPromptContent(
+    val description: String = "",
+    val messages: List<McpPromptMessage> = emptyList(),
+)
+
+@Serializable
+data class McpPromptMessage(
+    val role: String,    // "user" | "assistant" | "system"
+    val content: McpPromptContentPart,
+)
+
+@Serializable
+data class McpPromptContentPart(
+    val type: String,    // "text" | "image" | "resource"
+    val text: String? = null,
+    val data: String? = null,        // base64 for image
+    val mimeType: String? = null,
+    val uri: String? = null,         // for resource
+)
+

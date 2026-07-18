@@ -4,6 +4,11 @@ import com.tanvirts.turja.openagent.core.mcp.model.JsonRpcError
 import com.tanvirts.turja.openagent.core.mcp.model.JsonRpcNotification
 import com.tanvirts.turja.openagent.core.mcp.model.JsonRpcRequest
 import com.tanvirts.turja.openagent.core.mcp.model.JsonRpcResponse
+import com.tanvirts.turja.openagent.core.mcp.model.McpPrompt
+import com.tanvirts.turja.openagent.core.mcp.model.McpPromptArgument
+import com.tanvirts.turja.openagent.core.mcp.model.McpPromptContent
+import com.tanvirts.turja.openagent.core.mcp.model.McpPromptContentPart
+import com.tanvirts.turja.openagent.core.mcp.model.McpPromptMessage
 import com.tanvirts.turja.openagent.core.mcp.model.McpResource
 import com.tanvirts.turja.openagent.core.mcp.model.McpResourceContent
 import com.tanvirts.turja.openagent.core.mcp.model.McpToolCallRequest
@@ -213,6 +218,65 @@ class McpWebSocketClient @Inject constructor(
 
     override fun isConnected(): Boolean = connected.get()
 
+    override suspend fun ping(): Boolean = try {
+        sendRequest("ping")
+        true
+    } catch (_: Exception) {
+        false
+    }
+
+    override suspend fun listPrompts(): List<McpPrompt> {
+        val result = sendRequest("prompts/list")
+        val promptsArray = result["prompts"]?.jsonArray ?: return emptyList()
+        return promptsArray.map { element ->
+            val obj = element.jsonObject
+            val args = obj["arguments"]?.jsonArray?.map { argEl ->
+                val argObj = argEl.jsonObject
+                McpPromptArgument(
+                    name = argObj["name"]?.jsonPrimitive?.content ?: "",
+                    description = argObj["description"]?.jsonPrimitive?.content ?: "",
+                    required = argObj["required"]?.jsonPrimitive?.boolean ?: false,
+                )
+            } ?: emptyList()
+            McpPrompt(
+                name = obj["name"]?.jsonPrimitive?.content ?: "",
+                description = obj["description"]?.jsonPrimitive?.content ?: "",
+                arguments = args,
+            )
+        }
+    }
+
+    override suspend fun getPrompt(name: String, arguments: Map<String, String>): McpPromptContent {
+        val params = buildJsonObject {
+            put("name", name)
+            if (arguments.isNotEmpty()) {
+                putJsonObject("arguments") {
+                    arguments.forEach { (k, v) -> put(k, v) }
+                }
+            }
+        }
+        val result = sendRequest("prompts/get", params)
+        val messages = result["messages"]?.jsonArray?.map { msgEl ->
+            val msgObj = msgEl.jsonObject
+            val role = msgObj["role"]?.jsonPrimitive?.content ?: "user"
+            val contentEl = msgObj["content"]?.jsonObject
+            val part = if (contentEl != null) {
+                McpPromptContentPart(
+                    type = contentEl["type"]?.jsonPrimitive?.content ?: "text",
+                    text = contentEl["text"]?.jsonPrimitive?.content,
+                    data = contentEl["data"]?.jsonPrimitive?.content,
+                    mimeType = contentEl["mimeType"]?.jsonPrimitive?.content,
+                    uri = contentEl["uri"]?.jsonPrimitive?.content,
+                )
+            } else McpPromptContentPart(type = "text", text = "")
+            McpPromptMessage(role = role, content = part)
+        } ?: emptyList()
+        return McpPromptContent(
+            description = result["description"]?.jsonPrimitive?.content ?: "",
+            messages = messages,
+        )
+    }
+
     private suspend fun sendRequest(method: String, params: JsonObject? = null): JsonObject {
         if (!connected.get()) throw IllegalStateException("Not connected to MCP server")
         return sendRawRequest(method, params)
@@ -285,8 +349,11 @@ class McpWebSocketClient @Inject constructor(
     companion object {
         private const val CONNECT_TIMEOUT_MS = 15_000L
         private const val REQUEST_TIMEOUT_MS = 60_000L
-        private const val PROTOCOL_VERSION = "2024-11-05"
+        // Bumped from 2024-11-05 to 2025-06-18 (newest stable MCP release).
+        // Backwards compatible: servers that only know the older version
+        // negotiate down during initialize().
+        private const val PROTOCOL_VERSION = "2025-06-18"
         private const val CLIENT_NAME = "OpenAgent"
-        private const val CLIENT_VERSION = "1.0.0"
+        private const val CLIENT_VERSION = "2.0.0"
     }
 }

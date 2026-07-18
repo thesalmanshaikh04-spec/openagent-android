@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Data extraction rules for Android 12+ (API 31+).
+
+  OpenAgent stores NO data in cloud backups — the app is local-first by
+  design (no login, no telemetry, all user data on-device). Backup is
+  intentionally disabled to prevent API keys / chat contents from being
+  uploaded to Google's backup transport.
+
+  These rules declare that intent explicitly so lint and Play review
+  both understand the choice.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+        <exclude domain="file" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+        <exclude domain="file" />
+    </device-transfer>
+</data-extraction-rules>

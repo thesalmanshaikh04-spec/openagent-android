@@ -1,6 +1,10 @@
 package com.tanvirts.turja.openagent.core.testing.provider
 
 import com.tanvirts.turja.openagent.core.mcp.McpClient
+import com.tanvirts.turja.openagent.core.mcp.model.McpPrompt
+import com.tanvirts.turja.openagent.core.mcp.model.McpPromptContent
+import com.tanvirts.turja.openagent.core.mcp.model.McpPromptMessage
+import com.tanvirts.turja.openagent.core.mcp.model.McpPromptContentPart
 import com.tanvirts.turja.openagent.core.mcp.model.McpResource
 import com.tanvirts.turja.openagent.core.mcp.model.McpResourceContent
 import com.tanvirts.turja.openagent.core.mcp.model.McpToolCallRequest
@@ -63,6 +67,37 @@ class FakeMcpClient @Inject constructor() : McpClient {
             uri = uri,
             mimeType = "text/plain",
             text = "Content of resource at $uri. Server: $currentServerUrl."
+        )
+    }
+
+    override suspend fun ping(): Boolean {
+        guard()
+        return connected
+    }
+
+    override suspend fun listPrompts(): List<McpPrompt> {
+        guard()
+        requireConnected()
+        return FAKE_PROMPTS
+    }
+
+    override suspend fun getPrompt(
+        name: String,
+        arguments: Map<String, String>,
+    ): McpPromptContent {
+        guard()
+        requireConnected()
+        return McpPromptContent(
+            description = "Fake prompt: $name",
+            messages = listOf(
+                McpPromptMessage(
+                    role = "user",
+                    content = McpPromptContentPart(
+                        type = "text",
+                        text = "Rendered prompt '$name' with args $arguments",
+                    ),
+                ),
+            ),
         )
     }
 
@@ -139,6 +174,19 @@ class FakeMcpClient @Inject constructor() : McpClient {
             "web_search" to "Found 5 results for the query.",
             "file_reader" to "File content loaded successfully. 1,234 characters read.",
             "note_taker" to "Note saved successfully."
+        )
+
+        val FAKE_PROMPTS = listOf(
+            McpPrompt(
+                name = "greeting",
+                description = "A simple greeting prompt",
+                arguments = emptyList(),
+            ),
+            McpPrompt(
+                name = "summarize",
+                description = "Summarize the given text",
+                arguments = emptyList(),
+            ),
         )
     }
 }

@@ -625,21 +625,30 @@ fun ResearchSummarySection(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        Text(
-            text = displayText,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                lineHeight = 22.sp,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
+        // Phase 7+8: render the markdown-formatted summary via the shared
+        // MarkdownText component. Headings / bold / lists / code blocks now
+        // display correctly instead of as plain text.
         if (isStreaming) {
+            // While streaming we still use plain Text so partial markdown
+            // doesn't render awkwardly (half-finished code fences etc).
+            Text(
+                text = displayText,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    lineHeight = 22.sp,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "...",
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                 ),
+            )
+        } else {
+            com.tanvirts.turja.openagent.core.markdown.MarkdownText(
+                markdown = displayText,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

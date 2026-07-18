@@ -35,6 +35,7 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":core:database"))
     implementation(project(":core:tools"))
+    implementation(project(":core:markdown"))
     implementation(project(":search:api"))
     implementation(project(":provider:api"))
 
