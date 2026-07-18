@@ -9,6 +9,7 @@ interface BraveApiService {
     @GET("web/search")
     suspend fun search(
         @Query("q") query: String,
-        @Query("count") count: Int = 10
+        @Query("count") count: Int = 10,
+        @Query("safesearch") safeSearch: String? = null
     ): BraveSearchResponse
 }

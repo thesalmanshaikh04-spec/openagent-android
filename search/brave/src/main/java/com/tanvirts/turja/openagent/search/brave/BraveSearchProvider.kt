@@ -6,6 +6,7 @@ import com.tanvirts.turja.openagent.search.api.model.FetchRequest
 import com.tanvirts.turja.openagent.search.api.model.FetchResponse
 import com.tanvirts.turja.openagent.search.api.model.SearchRequest
 import com.tanvirts.turja.openagent.search.api.model.SearchResponse
+import com.tanvirts.turja.openagent.search.api.model.SafeSearch
 import com.tanvirts.turja.openagent.search.brave.api.BraveApiService
 import com.tanvirts.turja.openagent.search.brave.mapper.toSearchResponse
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,12 @@ class BraveSearchProvider @Inject constructor(
     override suspend fun search(request: SearchRequest): SearchResponse {
         val response = apiService.search(
             query = request.query,
-            count = request.maxResults
+            count = request.maxResults,
+            safeSearch = when (request.safeSearch) {
+                SafeSearch.STRICT -> "strict"
+                SafeSearch.MODERATE -> "moderate"
+                SafeSearch.OFF -> "off"
+            }
         )
         return response.toSearchResponse()
     }

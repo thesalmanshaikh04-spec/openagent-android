@@ -6,6 +6,7 @@ import com.tanvirts.turja.openagent.search.api.model.FetchRequest
 import com.tanvirts.turja.openagent.search.api.model.FetchResponse
 import com.tanvirts.turja.openagent.search.api.model.SearchRequest
 import com.tanvirts.turja.openagent.search.api.model.SearchResponse
+import com.tanvirts.turja.openagent.search.api.model.SafeSearch
 import com.tanvirts.turja.openagent.search.duckduckgo.api.DefaultDuckDuckGoApiService
 import com.tanvirts.turja.openagent.search.duckduckgo.mapper.DuckDuckGoMapper
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +34,11 @@ class DuckDuckGoSearchProvider @Inject constructor(
     override suspend fun search(request: SearchRequest): SearchResponse =
         withContext(Dispatchers.IO) {
             try {
-                val kp = safeSearchKp()
+                val kp = when (request.safeSearch) {
+                    SafeSearch.STRICT -> KP_STRICT
+                    SafeSearch.MODERATE -> KP_MODERATE
+                    SafeSearch.OFF -> KP_OFF
+                }
                 val html = apiService.fetchHtml(request.query, kp)
                 DuckDuckGoMapper.toSearchResponse(html, request.query, request.maxResults)
             } catch (e: Exception) {
@@ -88,8 +93,6 @@ class DuckDuckGoSearchProvider @Inject constructor(
      * DuckDuckGo `kp` SafeSearch values. Until Phase 2 wires SafeSearch into
      * [SearchRequest], default to strict.
      */
-    private fun safeSearchKp(): String = KP_STRICT
-
     private companion object {
         const val KP_STRICT = "1"
         const val KP_MODERATE = "-1"

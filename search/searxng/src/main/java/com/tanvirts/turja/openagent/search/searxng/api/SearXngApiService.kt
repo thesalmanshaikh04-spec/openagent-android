@@ -10,6 +10,7 @@ interface SearXngApiService {
     suspend fun search(
         @Query("q") query: String,
         @Query("format") format: String = "json",
-        @Query("pageno") page: Int = 1
+        @Query("pageno") page: Int = 1,
+        @Query("safesearch") safeSearch: String? = null
     ): SearXngSearchResponse
 }

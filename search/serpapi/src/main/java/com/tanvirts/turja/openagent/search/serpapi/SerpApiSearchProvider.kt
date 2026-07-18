@@ -6,6 +6,7 @@ import com.tanvirts.turja.openagent.search.api.model.FetchRequest
 import com.tanvirts.turja.openagent.search.api.model.FetchResponse
 import com.tanvirts.turja.openagent.search.api.model.SearchRequest
 import com.tanvirts.turja.openagent.search.api.model.SearchResponse
+import com.tanvirts.turja.openagent.search.api.model.SafeSearch
 import com.tanvirts.turja.openagent.search.serpapi.api.SerpApiService
 import com.tanvirts.turja.openagent.search.serpapi.mapper.toSearchResponse
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +28,13 @@ class SerpApiSearchProvider @Inject constructor(
         val response = apiService.search(
             query = request.query,
             num = request.maxResults,
-            apiKey = apiKey
+            apiKey = apiKey,
+            // SerpApi has no "moderate" — both STRICT and MODERATE map to
+            // `active`. OFF maps to null (omit the param entirely).
+            safe = when (request.safeSearch) {
+                SafeSearch.STRICT, SafeSearch.MODERATE -> "active"
+                SafeSearch.OFF -> null
+            }
         )
         return response.toSearchResponse()
     }

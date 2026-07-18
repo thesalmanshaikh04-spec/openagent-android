@@ -30,6 +30,7 @@ interface UserPreferencesRepository {
     suspend fun setDefaultSearchProviderId(id: String?)
     suspend fun setDefaultSttProviderId(id: String?)
     suspend fun setDefaultTtsProviderId(id: String?)
+    suspend fun setDefaultSafeSearch(level: String)
     suspend fun setLanguage(language: String)
     suspend fun clearAll()
 }
@@ -62,6 +63,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             defaultSearchProviderId = prefs[PreferencesKeys.DEFAULT_SEARCH_PROVIDER_ID],
             defaultSttProviderId = prefs[PreferencesKeys.DEFAULT_STT_PROVIDER_ID],
             defaultTtsProviderId = prefs[PreferencesKeys.DEFAULT_TTS_PROVIDER_ID],
+            defaultSafeSearch = prefs[PreferencesKeys.DEFAULT_SAFE_SEARCH] ?: "STRICT",
             language = prefs[PreferencesKeys.LANGUAGE] ?: "en"
         )
     }
@@ -149,6 +151,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             if (id != null) prefs[PreferencesKeys.DEFAULT_TTS_PROVIDER_ID] = id
             else prefs.remove(PreferencesKeys.DEFAULT_TTS_PROVIDER_ID)
         }
+    }
+
+    override suspend fun setDefaultSafeSearch(level: String) {
+        dataStore.edit { it[PreferencesKeys.DEFAULT_SAFE_SEARCH] = level }
     }
 
     override suspend fun setLanguage(language: String) {

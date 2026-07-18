@@ -7,6 +7,22 @@ enum class SearchDepth {
     ADVANCED
 }
 
+/**
+ * SafeSearch level. Translated per-provider in each `*ApiService`:
+ *
+ * - SearXng: `safesearch=2|1|0`
+ * - Brave:   `safesearch=strict|moderate|off`
+ * - SerpApi: `safe=active|active|null` (no moderate)
+ * - Tavily:  ignored (no native support)
+ * - DuckDuckGo: `kp=1|-1|-2`
+ * - Custom:  ignored
+ */
+enum class SafeSearch {
+    STRICT,
+    MODERATE,
+    OFF
+}
+
 @Serializable
 data class SearchRequest(
     val query: String,
@@ -15,7 +31,8 @@ data class SearchRequest(
     val includeDomains: List<String> = emptyList(),
     val excludeDomains: List<String> = emptyList(),
     val includeRawContent: Boolean = false,
-    val includeAnswer: Boolean = false
+    val includeAnswer: Boolean = false,
+    val safeSearch: SafeSearch = SafeSearch.STRICT
 )
 
 @Serializable

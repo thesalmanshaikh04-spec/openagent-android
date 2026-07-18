@@ -21,5 +21,6 @@ internal object PreferencesKeys {
     val DEFAULT_SEARCH_PROVIDER_ID = stringPreferencesKey("default_search_provider_id")
     val DEFAULT_STT_PROVIDER_ID = stringPreferencesKey("default_stt_provider_id")
     val DEFAULT_TTS_PROVIDER_ID = stringPreferencesKey("default_tts_provider_id")
+    val DEFAULT_SAFE_SEARCH = stringPreferencesKey("default_safe_search")
     val LANGUAGE = stringPreferencesKey("language")
 }

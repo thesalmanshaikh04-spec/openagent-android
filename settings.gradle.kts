@@ -62,6 +62,7 @@ include(":search:serpapi")
 include(":search:searxng")
 include(":search:custom")
 include(":search:duckduckgo")
+include(":search:ranking")
 
 include(":speech:api")
 include(":speech:local")

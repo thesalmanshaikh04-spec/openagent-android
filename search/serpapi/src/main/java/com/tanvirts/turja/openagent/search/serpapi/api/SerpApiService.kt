@@ -11,6 +11,7 @@ interface SerpApiService {
         @Query("q") query: String,
         @Query("num") num: Int = 10,
         @Query("api_key") apiKey: String = "",
-        @Query("engine") engine: String = "google"
+        @Query("engine") engine: String = "google",
+        @Query("safe") safe: String? = null
     ): SerpApiSearchResponse
 }
