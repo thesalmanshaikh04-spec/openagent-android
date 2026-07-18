@@ -98,6 +98,7 @@ dependencies {
     implementation(project(":search:serpapi"))
     implementation(project(":search:searxng"))
     implementation(project(":search:custom"))
+    implementation(project(":search:duckduckgo"))
 
     implementation(project(":speech:api"))
     implementation(project(":speech:local"))
