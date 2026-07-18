@@ -31,6 +31,7 @@ captures/
 # Keystore files (keep out of VCS)
 *.jks
 *.keystore
+keystore.properties
 
 # Log Files
 *.log

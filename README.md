@@ -2,6 +2,8 @@
 
 A production-grade, fully open-source Android AI assistant app. No login, no cloud account, no developer backend. All data stays local on device. Connect directly to your own LLM, search, voice, and MCP APIs.
 
+**Current version: 2.0.0** — see [CHANGELOG](#changelog) below.
+
 ## Core Principles
 
 - **No login required** — open the app and start chatting
@@ -9,6 +11,20 @@ A production-grade, fully open-source Android AI assistant app. No login, no clo
 - **User-controlled providers** — plug in OpenAI, Anthropic, Gemini, Ollama, or any compatible API
 - **Fully local** — chats, files, workspaces, settings all stored on device
 - **Open source** — clean modular codebase, GitHub-ready
+
+## What's new in 2.0.0
+
+- **Free out-of-the-box search** — DuckDuckGo provider works with zero configuration, no API key required. Default fallback for first-launch users.
+- **Result ranking & deduplication** — title-match, snippet quality, domain authority, recency, and news-quality scoring across every search provider. Same-page-from-different-URLs collisions are collapsed.
+- **SafeSearch** — user-level preference plumbed through SearXng, Brave, SerpApi, and DuckDuckGo.
+- **SSRF guard** — all webpage fetches are blocked from hitting private IPs, loopback, link-local addresses, cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`), and internal TLDs (`.local`, `.internal`, `.lan`, `.intranet`). Redirect chains are re-checked at every hop.
+- **Structured content extraction** — OG images, lists, tables, code blocks, JS-framework hints, meta description/keywords parsed from every fetched page.
+- **Deep research bug fixes** — synthesized summaries now persist across process death; real fetched page content is stored and fed into the LLM synthesis prompt (previously discarded in favor of a fake URI); dead enum states (`GENERATING_QUERIES`, `EXTRACTING`) are now wired into the pipeline.
+- **18 built-in tools** (up from 11) — added `note_update`, `note_delete`, `file_read`, `file_write`, `schedule_update`, `schedule_delete`, and `trigger_research`.
+- **MCP protocol bump** — `2024-11-05` → `2025-06-18` (newest stable). Multi-server connection manager, `ping` heartbeat with exponential backoff reconnect, `prompts/list` + `prompts/get` support, tool-schema sanitization (12 params / 40 chars / 300 total chars cap).
+- **Compose markdown renderer** — full support for headings, bold/italic/strikethrough, inline code, fenced code blocks, blockquotes, ordered/unordered lists, links, autolinks, horizontal rules, with backslash escapes. Custom `MarkdownText` composable in `:core:markdown`.
+- **Research report UI** — gradient hero header with source-count metrics, animated phase stepper, share via Android `ACTION_SEND` (drops markdown-formatted report into any app).
+- **Data safety** — Android 14+ `READ_MEDIA_VISUAL_USER_SELECTED` permission; explicit `data_extraction_rules.xml` excluding all data from cloud backup and device transfer.
 
 ## Features
 
@@ -19,7 +35,7 @@ Multi-session conversations with streaming responses, markdown rendering, code b
 Push-to-talk and continuous mode with STT/TTS abstraction, real-time waveform visualization, barge-in support, and session management.
 
 ### Research
-Deep research pipeline: search → fetch → extract → chunk → rank → summarize → cite. 4-phase animated progress, source selection with content viewer, re-research and re-synthesize capabilities.
+Deep research pipeline: search → fetch → extract → chunk → rank → summarize → cite. Animated progress stepper, source selection with content viewer, re-research and re-synthesize capabilities, hero header + shareable markdown report.
 
 ### Workspaces
 Isolated projects with separate chats, notes, files, prompts, schedules, and tool permissions. File browser with MIME-colored icons, note editor with tags, document viewer with chunked content.
@@ -28,13 +44,13 @@ Isolated projects with separate chats, notes, files, prompts, schedules, and too
 Cross-workspace file browser with search, filter, and delete. Import via system document picker supporting PDF/TXT/MD/DOCX/CSV/JSON/images — extract text, chunk, and ask questions.
 
 ### Tools & MCP
-11 built-in tools (calculator, datetime, search, file ops, scheduling, notes). MCP client connects to external tool servers via WebSocket JSON-RPC 2.0 with per-workspace permission controls.
+18 built-in tools (calculator, datetime, search, file ops, scheduling, notes CRUD, trigger_research). MCP client connects to multiple external tool servers via WebSocket JSON-RPC 2.0 (protocol `2025-06-18`) with multi-server aggregation, heartbeat-driven auto-reconnect, and per-workspace permission controls.
 
 ### Scheduler
 Recurring background jobs via WorkManager — automated summaries, research runs, prompt execution, and MCP calls with run history and status tracking.
 
 ### Settings
-Centralized hub for appearance, chat, voice, and research preferences. Provider profile CRUD, MCP server management with inline toggle/delete.
+Centralized hub for appearance, chat, voice, search (incl. SafeSearch), and research preferences. Provider profile CRUD, MCP server management with inline toggle/delete.
 
 ## Screens
 
@@ -44,11 +60,11 @@ Centralized hub for appearance, chat, voice, and research preferences. Provider 
 | **Home Dashboard** | Greeting, quick actions, recent chats, workspaces overview, provider status |
 | **Chat** | Conversation list with search/filter → streaming chat detail with tool calls |
 | **Voice** | Session list → real-time STT with live waveform → LLM streaming → TTS playback |
-| **Research** | Session list → 4-phase pipeline with animated progress → source viewer |
+| **Research** | Session list → pipeline with animated progress → hero header → markdown report → source viewer |
 | **Workspace** | File browser, note editor, document viewer |
 | **Files** | Cross-workspace file browser with import |
 | **Scheduler** | Job list with search/filter → job detail with run history |
-| **Settings** | Preferences hub, provider profiles, MCP servers |
+| **Settings** | Preferences hub, provider profiles, MCP servers, SafeSearch |
 
 ## Supported Providers
 
@@ -56,7 +72,7 @@ Centralized hub for appearance, chat, voice, and research preferences. Provider 
 OpenAI-compatible, Anthropic Claude, Google Gemini, Ollama Remote, Custom REST
 
 ### Search
-Tavily, Brave Search, SerpAPI, SearxNG, Custom
+**DuckDuckGo (Free, no key — default)**, Tavily, Brave Search, SerpAPI, SearxNG, Custom
 
 ### Speech
 Android Local STT/TTS, Whisper API, Deepgram STT, Cloud TTS
@@ -69,7 +85,7 @@ Android Local STT/TTS, Whisper API, Deepgram STT, Cloud TTS
 | UI | Jetpack Compose + Material 3 (Outfit + JetBrains Mono) |
 | Architecture | MVVM + Clean Architecture + Unidirectional Data Flow |
 | DI | Hilt 2.53.1 |
-| Database | Room 2.6.1 |
+| Database | Room 2.6.1 (19 entities, v2 schema) |
 | Preferences | DataStore Preferences 1.1.1 |
 | Navigation | Navigation Compose 2.8.5 (type-safe routes) |
 | Networking | OkHttp 4.12.0 / Retrofit 2.11.0 / SSE |
@@ -80,28 +96,28 @@ Android Local STT/TTS, Whisper API, Deepgram STT, Cloud TTS
 | Background | WorkManager 2.10.0 |
 | Lifecycle | Lifecycle 2.8.7 |
 | Parsing | Jsoup 1.18.1, exp4j 0.4.8 |
-| Markdown | JetBrains Markdown 0.25.0 |
+| Markdown | JetBrains Markdown 0.7.3 + custom Compose renderer |
 | Security | Android Keystore (AES-GCM encryption) |
 
 ## Project Structure
 
 ```
-openagent-android/                   (40 modules)
+openagent-android/                   (45 modules)
   app/                               # Application module — DI wiring, NavHost, bottom nav
 
   core/
     common/                          # Base classes, Result wrapper, dispatchers
-    designsystem/                    # Theme, typography, reusable components
+    designsystem/                    # Theme, typography, motion tokens, reusable components
     model/                           # Shared domain models
-    database/                        # Room entities, DAOs, migrations
-    datastore/                       # Preferences, settings
-    network/                         # OkHttp/Retrofit base, SSE, interceptors
+    database/                        # Room entities, DAOs, migrations (v1→v2)
+    datastore/                       # Preferences, settings (incl. SafeSearch)
+    network/                         # OkHttp/Retrofit base, SSE, interceptors, HtmlContentFetcher, SsrfGuard
     security/                        # Keystore encryption, secret management
-    markdown/                        # Markdown rendering
+    markdown/                        # Compose markdown renderer + heading extractor
     files/                           # File import, text extraction, chunking
     ai/                              # AI provider interfaces & DTOs
-    tools/                           # Tool registry & built-in tools
-    mcp/                             # MCP client module
+    tools/                           # Tool registry & 18 built-in tools
+    mcp/                             # MCP client (protocol 2025-06-18), manager, heartbeat, sanitizer
     testing/                         # Test utilities, fakes
 
   feature/
@@ -109,7 +125,7 @@ openagent-android/                   (40 modules)
     home/                            # Dashboard
     chat/                            # Chat list & detail
     voice/                           # Voice assistant
-    research/                        # Deep research + source viewer
+    research/                        # Deep research + hero header + report UI + source viewer
     workspace/                       # Workspace management
     files/                           # Cross-workspace file browser & import
     scheduler/                       # Job scheduling
@@ -124,12 +140,14 @@ openagent-android/                   (40 modules)
     custom/                          # Custom REST adapter
 
   search/
-    api/                             # Search interface
+    api/                             # Search interface + SafeSearch enum
     tavily/                          # Tavily adapter
     brave/                           # Brave Search adapter
     serpapi/                         # SerpAPI adapter
     searxng/                         # SearxNG adapter
     custom/                          # Custom search adapter
+    duckduckgo/                      # Free DDG provider (default fallback)
+    ranking/                         # Pure-JVM ranker, dedup, scoring components
 
   speech/
     api/                             # Speech interface
@@ -155,7 +173,8 @@ openagent-android/                   (40 modules)
 
 Delegating Provider Pattern:
   AppProviderModule binds interfaces to delegating implementations
-  → DelegatingSearchProvider, DelegatingSttProvider, DelegatingTtsProvider
+  → DelegatingSearchProvider applies SearchRanker + dedup + SafeSearch
+  → DelegatingSttProvider, DelegatingTtsProvider
   → LlmProviderFactory caches active provider, maps to concrete adapter
   → Runtime switching via DataStore preferences
 ```
@@ -165,65 +184,119 @@ Delegating Provider Pattern:
 - Job-managed Flow observation for lifecycle-safe reactive data in ViewModels
 - Bottom navigation with 5 tabs (Home, Chat, Voice, Research, Settings) and animated show/hide
 
-## Navigation
+## Testing
 
-27 type-safe routes across 9 feature graphs:
+127 unit tests + 1 instrumented migration test across:
 
-```
-OnboardingRoute → HomeRoute
-HomeRoute → Chat / Voice / Research / Workspace / Files / Settings / Scheduler
-ConversationListRoute → ChatDetailRoute(conversationId)
-VoiceChatRoute → VoiceSessionRoute(conversationId)
-ResearchListRoute → ResearchSessionRoute(sessionId) → SourceViewerRoute(sourceId)
-WorkspaceDetailRoute(workspaceId) → NoteEditor / DocumentViewer
-SchedulerListRoute → SchedulerDetailRoute(jobId)
-SettingsHubRoute → ProviderList → ProviderEdit / McpServerList → McpServerEdit
-FileListRoute → FileImportRoute(workspaceId)
+| Module | Tests | Covers |
+|---|---|---|
+| `:search:duckduckgo` | 22 | DDG redirect resolver, HTML mapper |
+| `:search:ranking` | 30 | Ranker, URL normalizer, 4 scoring components |
+| `:core:network` | 31 | SSRF guard, structured-data extractor |
+| `:core:markdown` | 37 | Parser, inline formatter, heading extractor |
+| `:core:mcp` | 7 | Schema sanitizer |
+| `:core:database` | 1 (instrumented) | v1→v2 migration |
+
+```bash
+./gradlew testDebugUnitTest              # all unit tests
+./gradlew connectedDebugAndroidTest      # instrumented (requires device)
 ```
 
 ## Security
 
 - API keys encrypted locally via Android Keystore-backed AES-GCM
 - No analytics SDK, no crash reporter, no tracking
-- No cleartext HTTP by default
+- No cleartext HTTP by default (`network_security_config.xml`)
 - Sensitive fields redacted from logs
-- `android:allowBackup="false"`
+- `android:allowBackup="false"` + `data_extraction_rules.xml` excluding all domains from cloud backup and device transfer
+- Webpage fetches blocked from private IPs, loopback, link-local, cloud metadata endpoints (SSRF guard)
+- DuckDuckGo redirect unwrapping uses strict host check to defeat lookalike-domain attacks
+
+## Privacy
+
+OpenAgent is **local-first**. The app:
+
+- Stores all user data (chats, research, files, notes, API keys) on-device
+- Encrypts API keys with AES-GCM via Android Keystore
+- Makes network calls **only** to user-configured providers (LLM / search / speech / MCP)
+- Uses DuckDuckGo as the default search provider (no key required) — see [DuckDuckGo's privacy policy](https://duckduckgo.com/privacy)
+- Does **not** collect, transmit, or sell any user data to the developer
+- Does **not** include any analytics, telemetry, or crash reporting SDK
+- Does **not** back up any data to Google cloud backup or device-to-device transfer
+
+Full privacy policy: [`docs/PRIVACY.md`](docs/PRIVACY.md)
 
 ## Getting Started
 
 ### Prerequisites
-- Android Studio Hedgehog or later
+- Android Studio Ladybug or later
 - JDK 17+
 - Android SDK 35+
 
-### Build
+### Build from source
 ```bash
 git clone https://github.com/TanvirTurja/openagent-android.git
 cd openagent-android
+
+# Debug build (no signing required)
 ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+# Release build (see RELEASE.md for signing setup)
+./gradlew assembleRelease
+./gradlew bundleRelease    # generates Play Store .aab
 ```
 
-### Run Tests
-```bash
-./gradlew testDebugUnitTest
-./gradlew connectedDebugAndroidTest
-```
+> **Windows note:** if `./gradlew` fails with `UnsupportedClassVersionError`, set `JAVA_HOME` to Android Studio's bundled JDK:
+> ```bash
+> export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
+> ```
 
 ## Build Configuration
 
 | Property | Value |
 |----------|-------|
 | Application ID | `com.tanvirts.turja.openagent` |
-| Version | 1.0.0 |
-| minSdk | 26 |
-| targetSdk | 35 |
+| Version | 2.0.0 (versionCode 2) |
+| minSdk | 26 (Android 8.0) |
+| targetSdk | 35 (Android 15) |
 | compileSdk | 35 |
 | Gradle | 8.11.1 |
-| AGP | 8.5.2 |
+| AGP | 8.7.3 |
 | Kotlin | 2.0.21 |
 | KSP | 2.0.21-1.0.28 |
 | Compose BOM | 2024.12.01 |
 
+## Documentation
+
+- [`PLAN.md`](PLAN.md) — Odysseus port plan (10-phase roadmap)
+- [`QA.md`](QA.md) — Release QA checklist + debug playbook + test matrix
+- [`RELEASE.md`](RELEASE.md) — Step-by-step Play Store release guide
+- [`docs/PRIVACY.md`](docs/PRIVACY.md) — Privacy policy
+
+## Changelog
+
+### v2.0.0 (2026-07-18)
+- DuckDuckGo free search provider (zero-config default)
+- Search ranking, deduplication, SafeSearch plumbing across all providers
+- SSRF guard + structured content extraction in shared `HtmlContentFetcher`
+- Deep research bug fixes (summary persists, real fetched content used in synthesis)
+- 7 new built-in tools (notes/files/schedules CRUD + trigger_research)
+- MCP protocol bump to 2025-06-18 + multi-server manager + heartbeat + prompts
+- Compose markdown renderer (fills `:core:markdown`)
+- Research report UI (hero header, animated stepper, share via ACTION_SEND)
+- Android 14+ photo access permission + explicit backup exclusion rules
+- Expanded ProGuard keep rules
+- 127 unit tests across 5 modules
+
+### v1.0.0
+- Initial release: chat, voice, research, workspaces, files, scheduler, settings
+- 27 type-safe navigation routes across 9 feature graphs
+- 5 LLM provider adapters, 5 search adapters, 4 speech adapters
+- 11 built-in tools + MCP client (protocol 2024-11-05)
+- Room v1 schema (18 entities)
+
 ## License
 
-Open source — license TBD.
+Open source — see [LICENSE](LICENSE).
+
