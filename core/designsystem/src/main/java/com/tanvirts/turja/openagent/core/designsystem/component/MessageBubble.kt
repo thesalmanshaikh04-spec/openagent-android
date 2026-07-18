@@ -149,6 +149,117 @@ fun MessageBubble(
                         )
                     }
                 }
+                if (onCopy != null) {
+                    IconButton(
+                        onClick = onCopy,
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ContentCopy,
+                            contentDescription = "Copy",
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Markdown-aware assistant bubble. Renders the message body via
+ * [com.tanvirts.turja.openagent.core.markdown.MarkdownText] so headings,
+ * bold, italic, code blocks, lists, links, etc. are styled correctly.
+ * Use this overload for Assistant messages; keep the plain-text overload
+ * above for user input (no rendering needed, prevents LLM-emitted markdown
+ * in echoed user text from being interpreted).
+ */
+@Composable
+fun MarkdownMessageBubble(
+    markdown: String,
+    modifier: Modifier = Modifier,
+    timestamp: String? = null,
+    isStreaming: Boolean = false,
+    onCopy: (() -> Unit)? = null,
+    onLinkClick: ((String) -> Unit)? = null,
+) {
+    val bubbleColor by animateColorAsState(
+        targetValue = MaterialTheme.colorScheme.surfaceVariant,
+        animationSpec = tween(300),
+        label = "bubble_color",
+    )
+    val shape = ComponentShapes.MessageAssistantShape
+
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopStart,
+    ) {
+        Column(horizontalAlignment = Alignment.Start) {
+            Box(
+                modifier = Modifier
+                    .widthIn(max = 360.dp)
+                    .clip(shape)
+                    .background(bubbleColor)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            ) {
+                Column {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "Assistant",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+
+                    com.tanvirts.turja.openagent.core.markdown.MarkdownText(
+                        markdown = markdown,
+                        onLinkClick = onLinkClick,
+                    )
+
+                    if (isStreaming) {
+                        StreamingIndicator(
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 4.dp, start = 8.dp, end = 8.dp),
+            ) {
+                if (timestamp != null) {
+                    Text(
+                        text = timestamp,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (onCopy != null) {
+                    IconButton(
+                        onClick = onCopy,
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ContentCopy,
+                            contentDescription = "Copy",
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
     }

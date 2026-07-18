@@ -38,4 +38,6 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.markdown)
+
+    testImplementation(libs.junit)
 }

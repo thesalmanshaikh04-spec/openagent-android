@@ -41,5 +41,6 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)
+    implementation(project(":core:markdown"))
     debugImplementation(libs.compose.ui.tooling)
 }
