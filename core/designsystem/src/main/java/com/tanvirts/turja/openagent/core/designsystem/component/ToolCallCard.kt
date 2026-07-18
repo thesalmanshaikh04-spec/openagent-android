@@ -45,7 +45,7 @@ fun ToolCallCard(
     val statusColor by animateColorAsState(
         targetValue = when (status) {
             ToolCallStatus.Running -> MaterialTheme.colorScheme.tertiary
-            ToolCallStatus.Success -> Color(0xFF38B5A0)
+            ToolCallStatus.Success -> com.tanvirts.turja.openagent.core.designsystem.theme.OpenAgentColors.SageLeaf
             ToolCallStatus.Error -> MaterialTheme.colorScheme.error
             ToolCallStatus.Pending -> MaterialTheme.colorScheme.outline
         },

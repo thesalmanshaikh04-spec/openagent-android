@@ -47,8 +47,10 @@ fun VoiceWaveform(
         label = "play_pulse",
     )
 
-    val resolvedBarColor = if (barColor != Color.Unspecified) barColor else Color(0xFFE8A838)
-    val resolvedActiveColor = if (activeBarColor != Color.Unspecified) activeBarColor else Color(0xFF38B5A0)
+    val resolvedBarColor = if (barColor != Color.Unspecified) barColor
+    else com.tanvirts.turja.openagent.core.designsystem.theme.OpenAgentColors.MauveMid
+    val resolvedActiveColor = if (activeBarColor != Color.Unspecified) activeBarColor
+    else com.tanvirts.turja.openagent.core.designsystem.theme.OpenAgentColors.MauveDeep
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -79,7 +81,8 @@ fun VoiceWaveformStatic(
     barWidth: Dp = 3.dp,
     barGap: Dp = 2.dp,
 ) {
-    val resolvedColor = if (barColor != Color.Unspecified) barColor else Color(0xFFE8A838)
+    val resolvedColor = if (barColor != Color.Unspecified) barColor
+    else com.tanvirts.turja.openagent.core.designsystem.theme.OpenAgentColors.MauveMid
     val sampleAmplitudes = List(barCount) { index ->
         val x = index.toFloat() / barCount
         (0.3f + 0.7f * Math.sin(x * Math.PI * 3.0).toFloat() * Math.random().toFloat() * 0.5f + 0.3f)

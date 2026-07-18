@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Night-mode overrides for system chrome. The splash background and the
+  pre-Compose window background switch to deep aubergine so the cold white
+  flash never appears even momentarily in dark mode.
+-->
+<resources>
+    <color name="splash_background">#1F1521</color>
+    <color name="paper">#1F1521</color>
+</resources>

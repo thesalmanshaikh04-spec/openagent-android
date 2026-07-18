@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launcher icon background — warm cream paper from the Atelier Editorial
+  palette. Replaces the old dark carbon surface so the icon feels inviting
+  on both light and dark launcher backgrounds.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#1A1A22"
+        android:fillColor="#FFF4E9"
         android:pathData="M0,0h108v108H0z"/>
     <path
-        android:fillColor="#24243A"
+        android:fillColor="#E8DBC5"
         android:pathData="M0,54L108,0v108z"/>
 </vector>

@@ -37,7 +37,7 @@ fun ProviderChip(
     indicatorSize: Dp = 8.dp,
 ) {
     val statusColor = when (status) {
-        ProviderStatus.Connected -> Color(0xFF38B5A0)
+        ProviderStatus.Connected -> com.tanvirts.turja.openagent.core.designsystem.theme.OpenAgentColors.SageLeaf
         ProviderStatus.Disconnected -> MaterialTheme.colorScheme.outline
         ProviderStatus.Error -> MaterialTheme.colorScheme.error
         ProviderStatus.Loading -> MaterialTheme.colorScheme.tertiary

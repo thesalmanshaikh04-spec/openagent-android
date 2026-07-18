@@ -1,3 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App name -->
     <string name="app_name">OpenAgent</string>
+
+    <!-- Splash background — the "Paper" hue from the Atelier Editorial
+         palette. Used by the splash screen and the pre-Compose window
+         background so the cold white flash at app start is replaced with
+         warm cream. -->
+    <color name="splash_background">#FFF4E9</color>
+    <color name="paper">#FFF4E9</color>
+    <color name="cream">#E8DBC5</color>
+    <color name="mauve_deep">#8D6B94</color>
+    <color name="mauve_mid">#B185A7</color>
+    <color name="taupe">#C3A29E</color>
+    <color name="ink_aubergine">#2D1F33</color>
 </resources>
