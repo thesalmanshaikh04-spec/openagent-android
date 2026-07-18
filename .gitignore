@@ -43,3 +43,5 @@ Thumbs.db
 *.env
 credentials.json
 secrets.properties
+
+odysseus
