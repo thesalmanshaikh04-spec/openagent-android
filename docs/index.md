@@ -5,7 +5,7 @@ title: Home
 
 <section class="hero">
   <div class="hero-inner">
-    <div class="hero-mark">OA</div>
+    <img src="{{ site.baseurl }}/assets/img/logo.png" alt="OpenAgent logo" class="hero-logo" width="120" height="120" />
     <span class="hero-eyebrow">Open Source · Android</span>
     <h1 class="hero-title">OpenAgent</h1>
     <p class="hero-tagline">A local-first AI assistant that respects your data.</p>
