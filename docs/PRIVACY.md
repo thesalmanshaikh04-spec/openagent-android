@@ -1,6 +1,14 @@
+---
+layout: default
+title: Privacy Policy
+permalink: /PRIVACY/
+---
+
+<div class="main-content">
+
 # OpenAgent Android — Privacy Policy
 
-**Last updated:** July 18, 2026
+**Last updated:** July 18, 2026  
 **Effective date:** July 18, 2026
 
 This privacy policy describes how OpenAgent ("the app", "we", "us") handles data. By installing or using OpenAgent, you agree to the practices described here.
@@ -201,4 +209,6 @@ We do not provide a direct email for privacy inquiries because we do not operate
 
 ---
 
-*This privacy policy is provided as markdown for transparency. A rendered HTML version is hosted at https://tanvirturja.github.io/openagent-android/ (enable GitHub Pages in the repo settings to activate).*
+*This privacy policy is provided as markdown for transparency. The rendered version is hosted at [https://tanvirturja.github.io/openagent-android/PRIVACY/](https://tanvirturja.github.io/openagent-android/PRIVACY/).*
+
+</div>
