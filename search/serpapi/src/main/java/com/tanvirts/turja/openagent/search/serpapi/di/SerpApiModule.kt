@@ -80,20 +80,6 @@ object SerpApiModule {
     fun provideSearchProvider(
         apiService: SerpApiService,
         @SerpApiApiKey apiKey: String,
-        httpClientFactory: HttpClientFactory
-    ): SerpApiSearchProvider {
-        val fetchClient = httpClientFactory.create(
-            HttpClientConfig(
-                connectTimeout = 30L,
-                readTimeout = 60L,
-                writeTimeout = 30L,
-                connectTimeoutUnit = TimeUnit.SECONDS,
-                readTimeoutUnit = TimeUnit.SECONDS,
-                writeTimeoutUnit = TimeUnit.SECONDS,
-                retryOnConnectionFailure = true,
-                enableLogging = true
-            )
-        )
-        return SerpApiSearchProvider(apiService, apiKey, fetchClient)
-    }
+        fetcher: com.tanvirts.turja.openagent.core.network.html.HtmlContentFetcher,
+    ): SerpApiSearchProvider = SerpApiSearchProvider(apiService, apiKey, fetcher)
 }

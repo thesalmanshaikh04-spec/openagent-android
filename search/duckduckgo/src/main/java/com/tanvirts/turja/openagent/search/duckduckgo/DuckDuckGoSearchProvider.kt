@@ -1,5 +1,6 @@
 package com.tanvirts.turja.openagent.search.duckduckgo
 
+import com.tanvirts.turja.openagent.core.network.html.HtmlContentFetcher
 import com.tanvirts.turja.openagent.search.api.SearchProvider
 import com.tanvirts.turja.openagent.search.api.model.FetchLink
 import com.tanvirts.turja.openagent.search.api.model.FetchRequest
@@ -11,9 +12,6 @@ import com.tanvirts.turja.openagent.search.duckduckgo.api.DefaultDuckDuckGoApiSe
 import com.tanvirts.turja.openagent.search.duckduckgo.mapper.DuckDuckGoMapper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import org.jsoup.Jsoup
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,14 +19,13 @@ import javax.inject.Singleton
  * Free, no-API-key DuckDuckGo search provider. Ported from
  * `odysseus/services/search/providers.py:384-450` (HTML fallback path).
  *
- * DuckDuckGo does not expose a content-extraction endpoint; [fetch] uses the
- * same generic Jsoup HTML scrape that the other OpenAgent providers use. That
- * logic will be consolidated into a shared `HtmlContentFetcher` in Phase 3.
+ * DuckDuckGo does not expose a content-extraction endpoint; [fetch] delegates
+ * to the shared [HtmlContentFetcher] (Phase 3 consolidation).
  */
 @Singleton
 class DuckDuckGoSearchProvider @Inject constructor(
     private val apiService: DefaultDuckDuckGoApiService,
-    private val fetchClient: OkHttpClient,
+    private val htmlContentFetcher: HtmlContentFetcher,
 ) : SearchProvider {
 
     override suspend fun search(request: SearchRequest): SearchResponse =
@@ -46,53 +43,21 @@ class DuckDuckGoSearchProvider @Inject constructor(
             }
         }
 
-    override suspend fun fetch(request: FetchRequest): FetchResponse =
-        withContext(Dispatchers.IO) {
-            try {
-                val httpRequest = Request.Builder().url(request.url).build()
-                fetchClient.newCall(httpRequest).execute().use { httpResponse ->
-                    if (!httpResponse.isSuccessful) {
-                        return@withContext FetchResponse(
-                            url = request.url,
-                            content = "",
-                            error = "HTTP ${httpResponse.code}"
-                        )
-                    }
-                    val html = httpResponse.body?.string() ?: ""
-                    val doc = Jsoup.parse(html, request.url)
-                    val links = if (request.includeLinks) {
-                        doc.select("a[href]").map { element ->
-                            FetchLink(
-                                text = element.text().trim(),
-                                url = element.absUrl("href")
-                            )
-                        }.filter { it.url.isNotEmpty() && it.text.isNotEmpty() }
-                    } else emptyList()
+    override suspend fun fetch(request: FetchRequest): FetchResponse {
+        val page = htmlContentFetcher.fetch(
+            url = request.url,
+            maxChars = request.maxCharacters,
+            includeLinks = request.includeLinks,
+        )
+        return FetchResponse(
+            url = page.url,
+            title = page.title,
+            content = page.content,
+            links = page.links.map { FetchLink(text = it.text, url = it.url) },
+            error = page.error,
+        )
+    }
 
-                    val content = when (val max = request.maxCharacters) {
-                        null -> doc.body()?.text().orEmpty()
-                        else -> doc.body()?.text()?.take(max).orEmpty()
-                    }
-                    FetchResponse(
-                        url = request.url,
-                        title = doc.title(),
-                        content = content,
-                        links = links
-                    )
-                }
-            } catch (e: Exception) {
-                FetchResponse(
-                    url = request.url,
-                    content = "",
-                    error = e.message ?: "Unknown error"
-                )
-            }
-        }
-
-    /**
-     * DuckDuckGo `kp` SafeSearch values. Until Phase 2 wires SafeSearch into
-     * [SearchRequest], default to strict.
-     */
     private companion object {
         const val KP_STRICT = "1"
         const val KP_MODERATE = "-1"

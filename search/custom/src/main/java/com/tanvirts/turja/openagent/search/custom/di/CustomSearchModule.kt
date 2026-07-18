@@ -99,20 +99,6 @@ object CustomSearchModule {
     fun provideSearchProvider(
         apiService: CustomSearchApiService,
         config: CustomSearchConfig,
-        httpClientFactory: HttpClientFactory
-    ): CustomSearchProvider {
-        val fetchClient = httpClientFactory.create(
-            HttpClientConfig(
-                connectTimeout = 30L,
-                readTimeout = 60L,
-                writeTimeout = 30L,
-                connectTimeoutUnit = TimeUnit.SECONDS,
-                readTimeoutUnit = TimeUnit.SECONDS,
-                writeTimeoutUnit = TimeUnit.SECONDS,
-                retryOnConnectionFailure = true,
-                enableLogging = true
-            )
-        )
-        return CustomSearchProvider(apiService, config, fetchClient)
-    }
+        fetcher: com.tanvirts.turja.openagent.core.network.html.HtmlContentFetcher,
+    ): CustomSearchProvider = CustomSearchProvider(apiService, config, fetcher)
 }

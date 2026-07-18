@@ -69,24 +69,11 @@ internal object DuckDuckGoModule {
         @DuckDuckGoClient client: OkHttpClient,
         @DuckDuckGoUserAgent userAgent: String,
     ): DefaultDuckDuckGoApiService = DefaultDuckDuckGoApiService(client, userAgent)
+
     @Provides
     @Singleton
     fun provideSearchProvider(
         apiService: DefaultDuckDuckGoApiService,
-        httpClientFactory: HttpClientFactory,
-    ): DuckDuckGoSearchProvider {
-        val fetchClient = httpClientFactory.create(
-            HttpClientConfig(
-                connectTimeout = 30L,
-                readTimeout = 60L,
-                writeTimeout = 30L,
-                connectTimeoutUnit = TimeUnit.SECONDS,
-                readTimeoutUnit = TimeUnit.SECONDS,
-                writeTimeoutUnit = TimeUnit.SECONDS,
-                retryOnConnectionFailure = true,
-                enableLogging = true
-            )
-        )
-        return DuckDuckGoSearchProvider(apiService, fetchClient)
-    }
+        fetcher: com.tanvirts.turja.openagent.core.network.html.HtmlContentFetcher,
+    ): DuckDuckGoSearchProvider = DuckDuckGoSearchProvider(apiService, fetcher)
 }

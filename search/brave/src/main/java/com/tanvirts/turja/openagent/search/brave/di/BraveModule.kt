@@ -94,20 +94,6 @@ object BraveModule {
     @Singleton
     fun provideSearchProvider(
         apiService: BraveApiService,
-        httpClientFactory: HttpClientFactory
-    ): BraveSearchProvider {
-        val fetchClient = httpClientFactory.create(
-            HttpClientConfig(
-                connectTimeout = 30L,
-                readTimeout = 60L,
-                writeTimeout = 30L,
-                connectTimeoutUnit = TimeUnit.SECONDS,
-                readTimeoutUnit = TimeUnit.SECONDS,
-                writeTimeoutUnit = TimeUnit.SECONDS,
-                retryOnConnectionFailure = true,
-                enableLogging = true
-            )
-        )
-        return BraveSearchProvider(apiService, fetchClient)
-    }
+        fetcher: com.tanvirts.turja.openagent.core.network.html.HtmlContentFetcher,
+    ): BraveSearchProvider = BraveSearchProvider(apiService, fetcher)
 }

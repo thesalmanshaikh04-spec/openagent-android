@@ -73,20 +73,6 @@ object SearXngModule {
     @Singleton
     fun provideSearchProvider(
         apiService: SearXngApiService,
-        httpClientFactory: HttpClientFactory
-    ): SearXngSearchProvider {
-        val fetchClient = httpClientFactory.create(
-            HttpClientConfig(
-                connectTimeout = 30L,
-                readTimeout = 60L,
-                writeTimeout = 30L,
-                connectTimeoutUnit = TimeUnit.SECONDS,
-                readTimeoutUnit = TimeUnit.SECONDS,
-                writeTimeoutUnit = TimeUnit.SECONDS,
-                retryOnConnectionFailure = true,
-                enableLogging = true
-            )
-        )
-        return SearXngSearchProvider(apiService, fetchClient)
-    }
+        fetcher: com.tanvirts.turja.openagent.core.network.html.HtmlContentFetcher,
+    ): SearXngSearchProvider = SearXngSearchProvider(apiService, fetcher)
 }

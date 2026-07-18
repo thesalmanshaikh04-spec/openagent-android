@@ -79,6 +79,7 @@ object TavilyModule {
     @Singleton
     fun provideSearchProvider(
         apiService: TavilyApiService,
-        @TavilyApiKey apiKey: String
-    ): TavilySearchProvider = TavilySearchProvider(apiService, apiKey)
+        @TavilyApiKey apiKey: String,
+        fetcher: com.tanvirts.turja.openagent.core.network.html.HtmlContentFetcher,
+    ): TavilySearchProvider = TavilySearchProvider(apiService, apiKey, fetcher)
 }
