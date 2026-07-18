@@ -66,7 +66,7 @@ class SourceViewerViewModel @Inject constructor(
                     domain = source.domain,
                 ) }
 
-                val content = fetchContent(source.url, source.extractedTextPath)
+                val content = fetchContent(source.url, source.extractedText, source.extractedTextPath)
                 _uiState.update { it.copy(
                     content = content,
                     isLoading = false,
@@ -80,11 +80,25 @@ class SourceViewerViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fetchContent(url: String, extractedTextPath: String?): String {
-        if (extractedTextPath != null) {
-            return "Content previously fetched for this source.\n\nSource: $url"
+    /**
+     * Bug fix: prefer the now-persisted real fetched content
+     * ([extractedText]) over re-fetching. Falls back to re-fetch only when
+     * the column is null (e.g. legacy v1 row that was migrated but never
+     * re-fetched, or the previous fetch failed).
+     *
+     * The old `extractedTextPath != null` branch returned a placeholder
+     * string — `extractedTextPath` only ever held a fake `research://...`
+     * URI, never real content. v1 rows still have it; we treat them as
+     * "no content, please re-fetch".
+     */
+    private suspend fun fetchContent(
+        url: String,
+        extractedText: String?,
+        @Suppress("UNUSED_PARAMETER") legacyExtractedTextPath: String?,
+    ): String {
+        if (!extractedText.isNullOrBlank()) {
+            return extractedText
         }
-
         return try {
             val response = searchProvider.fetch(
                 FetchRequest(url = url, maxCharacters = 10000)

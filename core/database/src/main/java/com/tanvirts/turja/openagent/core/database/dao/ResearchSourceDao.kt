@@ -45,6 +45,24 @@ interface ResearchSourceDao {
     @Query("UPDATE research_sources SET extracted_text_path = :path, fetched_at = :fetchedAt WHERE id = :id")
     suspend fun setExtractedText(id: String, path: String?, fetchedAt: Long?)
 
+    /**
+     * Writes the real fetched content + OG image URL + fetch timestamp.
+     * Replaces the old [setExtractedText] which stored a fake URI.
+     *
+     * Added in v2 migration.
+     */
+    @Query(
+        "UPDATE research_sources " +
+            "SET extracted_text = :extractedText, og_image_url = :ogImageUrl, " +
+            "fetched_at = :fetchedAt WHERE id = :id"
+    )
+    suspend fun setExtractedContent(
+        id: String,
+        extractedText: String?,
+        ogImageUrl: String?,
+        fetchedAt: Long?,
+    )
+
     @Query("DELETE FROM research_sources WHERE research_session_id = :sessionId")
     suspend fun deleteBySession(sessionId: String)
 }

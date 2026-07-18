@@ -111,11 +111,13 @@ class ResearchSessionViewModel @Inject constructor(
                                 snippet = entity.snippet,
                                 score = entity.score,
                                 selected = entity.selected,
-                                hasExtractedText = entity.extractedTextPath != null,
+                                hasExtractedText = !entity.extractedText.isNullOrBlank() ||
+                                    !entity.extractedTextPath.isNullOrBlank(),
                             )
                         }
 
                         val selectedCount = sourceItems.count { it.selected }
+                        val restoredSummary = session.summary.orEmpty()
 
                         _uiState.update { it.copy(
                             sessionId = sessionId,
@@ -126,6 +128,12 @@ class ResearchSessionViewModel @Inject constructor(
                                 ResearchStatus.QUEUED
                             },
                             sources = sourceItems,
+                            // Restore the persisted summary so it survives process death
+                            // and re-entrance into the screen. Bug fix: previously the
+                            // summary was held only in-memory.
+                            summary = restoredSummary,
+                            streamingContent = "",
+                            isStreamingSummary = false,
                             selectedSourceCount = selectedCount,
                             totalSourceCount = sourceItems.size,
                             maxResearchDepth = prefs.maxResearchDepth,
@@ -188,6 +196,11 @@ class ResearchSessionViewModel @Inject constructor(
         researchJob?.cancel()
         researchJob = viewModelScope.launch(dispatcherProvider.io) {
             try {
+                // Wire the previously-dead GENERATING_QUERIES state — Phase 4b
+                // will make this a real LLM call. For now it's a transient UI
+                // signal that the pipeline is planning.
+                updateStatus(targetSessionId, ResearchStatus.GENERATING_QUERIES)
+
                 updateStatus(targetSessionId, ResearchStatus.SEARCHING)
 
                 val searchRequest = SearchRequest(
@@ -211,6 +224,7 @@ class ResearchSessionViewModel @Inject constructor(
                         score = result.score,
                         selected = index < 5,
                         fetchedAt = null,
+                        round = 1,
                     )
                 }
 
@@ -225,17 +239,25 @@ class ResearchSessionViewModel @Inject constructor(
                             FetchRequest(url = source.url, maxCharacters = 5000)
                         )
                         if (fetchResponse.error == null && fetchResponse.content.isNotBlank()) {
-                            val contentPath = "research://${targetSessionId}/${source.id}"
-                            researchSourceDao.setExtractedText(
-                                source.id,
-                                contentPath,
-                                System.currentTimeMillis(),
+                            // Bug fix: persist the REAL fetched content (and any
+                            // OG image URL the fetcher surfaced) instead of the
+                            // old fake "research://session/source" URI.
+                            researchSourceDao.setExtractedContent(
+                                id = source.id,
+                                extractedText = fetchResponse.content,
+                                ogImageUrl = null, // surfaced via FetchResponse in Phase 4b
+                                fetchedAt = System.currentTimeMillis(),
                             )
                         }
                     } catch (_: Exception) {
                         // individual fetch failures are non-critical
                     }
                 }
+
+                // Wire the previously-dead EXTRACTING state — a brief signal
+                // between fetch and synthesize. Phase 4b will do real
+                // goal-based extraction here.
+                updateStatus(targetSessionId, ResearchStatus.EXTRACTING)
 
                 updateStatus(targetSessionId, ResearchStatus.SYNTHESIZING)
                 synthesizeSummary(targetSessionId, query)
@@ -256,19 +278,38 @@ class ResearchSessionViewModel @Inject constructor(
         }
 
         val sources = researchSourceDao.getSelectedBySession(targetSessionId)
+        // Bug fix: include the fetched page content (extracted_text) in the
+        // synthesis prompt, not just title+snippet. Previously the FETCHING
+        // phase's output was discarded.
         val fetchedContent = sources.mapNotNull { source ->
-            if (source.extractedTextPath != null) {
-                "${source.title} (${source.domain}):\n${source.snippet}"
+            val text = source.extractedText?.take(MAX_CONTENT_PER_SOURCE_FOR_SYNTHESIS).orEmpty()
+            val header = "${source.title} (${source.domain})\nURL: ${source.url}"
+            if (text.isNotBlank()) {
+                "$header\nContent: $text"
+            } else if (source.snippet.isNotBlank()) {
+                "$header\nSnippet: ${source.snippet}"
             } else {
-                "${source.title} (${source.domain}): ${source.snippet}"
+                null
             }
-        }.joinToString("\n\n")
+        }.joinToString("\n\n---\n\n")
 
         if (fetchedContent.isBlank()) {
+            val emptySummary = "No content available for synthesis."
             _uiState.update { it.copy(
-                summary = "No content available for synthesis.",
+                summary = emptySummary,
                 isStreamingSummary = false,
             ) }
+            // Persist the empty-result summary too so the UI shows it on re-entry.
+            researchSessionDao.updateSummary(
+                id = targetSessionId,
+                status = ResearchStatus.COMPLETE.name,
+                summary = emptySummary,
+                finalReportMarkdown = null,
+                category = null,
+                totalRounds = 1,
+                totalFindings = 0,
+                updatedAt = System.currentTimeMillis(),
+            )
             return
         }
 
@@ -300,11 +341,25 @@ class ResearchSessionViewModel @Inject constructor(
         } catch (e: Exception) {
             _uiState.update { it.copy(error = e.message ?: "Synthesis failed") }
         } finally {
+            val finalSummary = contentBuilder.toString()
             _uiState.update { it.copy(
-                summary = contentBuilder.toString(),
+                summary = finalSummary,
                 isStreamingSummary = false,
                 streamingContent = "",
             ) }
+            // Bug fix: persist the synthesized summary so it survives process
+            // death. Previously lost on every app kill / rotation if the
+            // user navigated away.
+            researchSessionDao.updateSummary(
+                id = targetSessionId,
+                status = ResearchStatus.COMPLETE.name,
+                summary = finalSummary,
+                finalReportMarkdown = null,
+                category = null,
+                totalRounds = 1,
+                totalFindings = sources.size,
+                updatedAt = System.currentTimeMillis(),
+            )
         }
     }
 
@@ -326,6 +381,16 @@ class ResearchSessionViewModel @Inject constructor(
         viewModelScope.launch(dispatcherProvider.io) {
             try {
                 researchSourceDao.deleteBySession(state.sessionId)
+                researchSessionDao.updateSummary(
+                    id = state.sessionId,
+                    status = ResearchStatus.QUEUED.name,
+                    summary = null,
+                    finalReportMarkdown = null,
+                    category = null,
+                    totalRounds = 0,
+                    totalFindings = 0,
+                    updatedAt = System.currentTimeMillis(),
+                )
                 _uiState.update { it.copy(
                     summary = "",
                     streamingContent = "",
@@ -390,5 +455,13 @@ class ResearchSessionViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         researchJob?.cancel()
+    }
+
+    private companion object {
+        // Cap per-source content fed to the synthesis prompt so the total
+        // prompt size stays under typical model context limits. With 5
+        // selected sources × 3000 chars + ~500 chars of headers/prompt
+        // scaffolding ≈ 16k chars (~4k tokens), well within gpt-3.5/gpt-4.
+        const val MAX_CONTENT_PER_SOURCE_FOR_SYNTHESIS = 3000
     }
 }

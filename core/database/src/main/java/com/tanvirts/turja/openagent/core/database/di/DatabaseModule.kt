@@ -3,6 +3,7 @@ package com.tanvirts.turja.openagent.core.database.di
 import android.content.Context
 import androidx.room.Room
 import com.tanvirts.turja.openagent.core.database.AppDatabase
+import com.tanvirts.turja.openagent.core.database.migration.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,6 +23,10 @@ object DatabaseModule {
             AppDatabase::class.java,
             "openagent.db"
         )
+            .addMigrations(MIGRATION_1_2)
+            // Last-resort safety net for unforeseen future schema drift.
+            // Real migrations are the supported path; this only fires if a
+            // user skips multiple versions.
             .fallbackToDestructiveMigration()
             .build()
     }
@@ -49,6 +54,9 @@ object DatabaseModule {
 
     @Provides
     fun provideResearchSourceDao(database: AppDatabase) = database.researchSourceDao()
+
+    @Provides
+    fun provideResearchFindingDao(database: AppDatabase) = database.researchFindingDao()
 
     @Provides
     fun provideProviderProfileDao(database: AppDatabase) = database.providerProfileDao()

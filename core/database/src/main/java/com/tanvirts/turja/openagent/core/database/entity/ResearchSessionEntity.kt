@@ -42,5 +42,46 @@ data class ResearchSessionEntity(
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
     @ColumnInfo(name = "updated_at")
-    val updatedAt: Long
+    val updatedAt: Long,
+    /**
+     * Synthesized summary (markdown). Populated by [ResearchSessionViewModel]
+     * when synthesis completes so it survives process death. NULL until then.
+     *
+     * Added in v2 migration.
+     */
+    @ColumnInfo(name = "summary")
+    val summary: String? = null,
+    /**
+     * Final long-form markdown report. NULL until the user opts to expand
+     * the summary into a full report (Phase 4b+). Reserved now so the
+     * migration is in place.
+     *
+     * Added in v2 migration.
+     */
+    @ColumnInfo(name = "final_report_markdown")
+    val finalReportMarkdown: String? = null,
+    /**
+     * Auto-detected category (product / comparison / howto / factcheck /
+     * general). Reserved for Phase 4b. NULL until then.
+     *
+     * Added in v2 migration.
+     */
+    @ColumnInfo(name = "category")
+    val category: String? = null,
+    /**
+     * How many search rounds ran. 1 for the current single-shot pipeline.
+     * Reserved for Phase 4b iterative engine.
+     *
+     * Added in v2 migration.
+     */
+    @ColumnInfo(name = "total_rounds", defaultValue = "0")
+    val totalRounds: Int = 0,
+    /**
+     * How many findings were collected. Same as sources count for the
+     * current pipeline; reserved for Phase 4b.
+     *
+     * Added in v2 migration.
+     */
+    @ColumnInfo(name = "total_findings", defaultValue = "0")
+    val totalFindings: Int = 0,
 )

@@ -14,6 +14,7 @@ import com.tanvirts.turja.openagent.core.database.dao.MessageDao
 import com.tanvirts.turja.openagent.core.database.dao.NoteDao
 import com.tanvirts.turja.openagent.core.database.dao.PromptTemplateDao
 import com.tanvirts.turja.openagent.core.database.dao.ProviderProfileDao
+import com.tanvirts.turja.openagent.core.database.dao.ResearchFindingDao
 import com.tanvirts.turja.openagent.core.database.dao.ResearchSessionDao
 import com.tanvirts.turja.openagent.core.database.dao.ResearchSourceDao
 import com.tanvirts.turja.openagent.core.database.dao.ScheduleJobDao
@@ -32,6 +33,7 @@ import com.tanvirts.turja.openagent.core.database.entity.MessageEntity
 import com.tanvirts.turja.openagent.core.database.entity.NoteEntity
 import com.tanvirts.turja.openagent.core.database.entity.PromptTemplateEntity
 import com.tanvirts.turja.openagent.core.database.entity.ProviderProfileEntity
+import com.tanvirts.turja.openagent.core.database.entity.ResearchFindingEntity
 import com.tanvirts.turja.openagent.core.database.entity.ResearchSessionEntity
 import com.tanvirts.turja.openagent.core.database.entity.ResearchSourceEntity
 import com.tanvirts.turja.openagent.core.database.entity.ScheduleJobEntity
@@ -51,6 +53,7 @@ import com.tanvirts.turja.openagent.core.database.entity.WorkspaceEntity
         FileChunkEntity::class,
         ResearchSessionEntity::class,
         ResearchSourceEntity::class,
+        ResearchFindingEntity::class,
         ProviderProfileEntity::class,
         SecretRefEntity::class,
         McpServerEntity::class,
@@ -62,7 +65,7 @@ import com.tanvirts.turja.openagent.core.database.entity.WorkspaceEntity
         PromptTemplateEntity::class,
         ToolCallEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -75,6 +78,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun fileChunkDao(): FileChunkDao
     abstract fun researchSessionDao(): ResearchSessionDao
     abstract fun researchSourceDao(): ResearchSourceDao
+    abstract fun researchFindingDao(): ResearchFindingDao
     abstract fun providerProfileDao(): ProviderProfileDao
     abstract fun secretRefDao(): SecretRefDao
     abstract fun mcpServerDao(): McpServerDao

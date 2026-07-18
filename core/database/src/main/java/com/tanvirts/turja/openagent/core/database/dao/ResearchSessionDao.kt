@@ -45,6 +45,31 @@ interface ResearchSessionDao {
     @Query("UPDATE research_sessions SET status = :status, updated_at = :updatedAt WHERE id = :id")
     suspend fun updateStatus(id: String, status: String, updatedAt: Long)
 
+    /**
+     * Persists the synthesized summary + report metadata. Survives process
+     * death and feeds the report UI (Phase 8).
+     *
+     * Added in v2 migration.
+     */
+    @Query(
+        "UPDATE research_sessions " +
+            "SET summary = :summary, status = :status, " +
+            "final_report_markdown = :finalReportMarkdown, " +
+            "category = :category, total_rounds = :totalRounds, " +
+            "total_findings = :totalFindings, updated_at = :updatedAt " +
+            "WHERE id = :id"
+    )
+    suspend fun updateSummary(
+        id: String,
+        status: String,
+        summary: String?,
+        finalReportMarkdown: String?,
+        category: String?,
+        totalRounds: Int,
+        totalFindings: Int,
+        updatedAt: Long,
+    )
+
     @Query("DELETE FROM research_sessions WHERE workspace_id = :workspaceId")
     suspend fun deleteByWorkspace(workspaceId: String)
 }
