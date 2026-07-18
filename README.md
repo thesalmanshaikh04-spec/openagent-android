@@ -1,50 +1,114 @@
-# OpenAgent Android
+<div align="center">
 
-A production-grade, fully open-source Android AI assistant app. No login, no cloud account, no developer backend. All data stays local on device. Connect directly to your own LLM, search, voice, and MCP APIs.
+<img src="logo.png" width="160" alt="OpenAgent logo" />
 
-**Current version: 2.0.0** — see [CHANGELOG](#changelog) below.
+# OpenAgent
 
-## Core Principles
+### Local-first AI assistant for Android
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-8D6B94.svg?style=flat-square)](LICENSE)
+[![Version](https://img.shields.io/badge/version-2.0.0-B185A7.svg?style=flat-square)](#changelog)
+[![Platform](https://img.shields.io/badge/platform-Android%2015+-C3A29E.svg?style=flat-square)](#build-configuration)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF.svg?style=flat-square)](#tech-stack)
+[![Privacy](https://img.shields.io/badge/privacy-local--first-7A9B7E.svg?style=flat-square)](docs/PRIVACY.md)
+
+</div>
+
+---
+
+> **No login. No cloud account. No telemetry.** All data stays on your device. Plug in your own LLM, search, voice, and MCP APIs — your conversations never touch a server you don't control.
+
+**Current version: 2.0.0** — see the [Changelog](#changelog).
+
+---
+
+## Get started
+
+| Want to… | Link |
+|---|---|
+| 📥 **Build from source** | See [Getting Started](#getting-started) below |
+| 🔒 **Read the privacy policy** | https://tanvirturja.github.io/openagent-android/PRIVACY/ |
+| 📦 **Install debug APK** | `adb install -r app/build/outputs/apk/debug/app-debug.apk` |
+| 🚀 **Cut a Play Store release** | [RELEASE.md](RELEASE.md) |
+| 🧪 **Run the test suite** | [Testing](#testing) — 127 unit tests |
+| 🎨 **Audit the design system** | [Atelier Editorial palette](#design--atelier-editorial) below |
+
+---
+
+## Core principles
 
 - **No login required** — open the app and start chatting
 - **No developer server** — your data never touches our infrastructure
 - **User-controlled providers** — plug in OpenAI, Anthropic, Gemini, Ollama, or any compatible API
 - **Fully local** — chats, files, workspaces, settings all stored on device
-- **Open source** — clean modular codebase, GitHub-ready
+- **Open source** — clean modular codebase, MIT licensed, designed for auditability
+
+---
 
 ## What's new in 2.0.0
 
-- **Free out-of-the-box search** — DuckDuckGo provider works with zero configuration, no API key required. Default fallback for first-launch users.
-- **Result ranking & deduplication** — title-match, snippet quality, domain authority, recency, and news-quality scoring across every search provider. Same-page-from-different-URLs collisions are collapsed.
-- **SafeSearch** — user-level preference plumbed through SearXng, Brave, SerpApi, and DuckDuckGo.
-- **SSRF guard** — all webpage fetches are blocked from hitting private IPs, loopback, link-local addresses, cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`), and internal TLDs (`.local`, `.internal`, `.lan`, `.intranet`). Redirect chains are re-checked at every hop.
-- **Structured content extraction** — OG images, lists, tables, code blocks, JS-framework hints, meta description/keywords parsed from every fetched page.
-- **Deep research bug fixes** — synthesized summaries now persist across process death; real fetched page content is stored and fed into the LLM synthesis prompt (previously discarded in favor of a fake URI); dead enum states (`GENERATING_QUERIES`, `EXTRACTING`) are now wired into the pipeline.
-- **18 built-in tools** (up from 11) — added `note_update`, `note_delete`, `file_read`, `file_write`, `schedule_update`, `schedule_delete`, and `trigger_research`.
-- **MCP protocol bump** — `2024-11-05` → `2025-06-18` (newest stable). Multi-server connection manager, `ping` heartbeat with exponential backoff reconnect, `prompts/list` + `prompts/get` support, tool-schema sanitization (12 params / 40 chars / 300 total chars cap).
-- **Compose markdown renderer** — full support for headings, bold/italic/strikethrough, inline code, fenced code blocks, blockquotes, ordered/unordered lists, links, autolinks, horizontal rules, with backslash escapes. Custom `MarkdownText` composable in `:core:markdown`.
-- **Research report UI** — gradient hero header with source-count metrics, animated phase stepper, share via Android `ACTION_SEND` (drops markdown-formatted report into any app).
-- **Data safety** — Android 14+ `READ_MEDIA_VISUAL_USER_SELECTED` permission; explicit `data_extraction_rules.xml` excluding all data from cloud backup and device transfer.
+- **🎨 New "Atelier Editorial" design** — warm mauve-on-cream palette replaces the cold dark-tech look. Even the dark theme is warm (deep aubergine, no cold blues). [See below](#design--atelier-editorial).
+- **🔍 Free out-of-the-box search** — DuckDuckGo provider works with zero configuration, no API key required. Default fallback for first-launch users.
+- **🏆 Result ranking & deduplication** — title-match, snippet quality, domain authority, recency, and news-quality scoring across every search provider. Same-page-from-different-URLs collisions are collapsed.
+- **🛡️ SafeSearch** — user-level preference plumbed through SearXng, Brave, SerpApi, and DuckDuckGo.
+- **🔒 SSRF guard** — all webpage fetches blocked from hitting private IPs, loopback, link-local addresses, cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`), and internal TLDs (`.local`, `.internal`, `.lan`, `.intranet`). Redirect chains re-checked at every hop.
+- **📰 Structured content extraction** — OG images, lists, tables, code blocks, JS-framework hints, meta description/keywords parsed from every fetched page.
+- **🔬 Deep research bug fixes** — synthesized summaries now persist across process death; real fetched page content is stored and fed into the LLM synthesis prompt (previously discarded in favor of a fake URI); dead enum states (`GENERATING_QUERIES`, `EXTRACTING`) now wired into the pipeline.
+- **🔧 18 built-in tools** (up from 11) — added `note_update`, `note_delete`, `file_read`, `file_write`, `schedule_update`, `schedule_delete`, and `trigger_research`.
+- **🔌 MCP protocol bump** — `2024-11-05` → `2025-06-18` (newest stable). Multi-server connection manager, `ping` heartbeat with exponential backoff reconnect, `prompts/list` + `prompts/get` support, tool-schema sanitization (12 params / 40 chars / 300 total chars cap).
+- **📝 Compose markdown renderer** — full support for headings, bold/italic/strikethrough, inline code, fenced code blocks, blockquotes, ordered/unordered lists, links, autolinks, horizontal rules, with backslash escapes. Custom `MarkdownText` composable in `:core:markdown`.
+- **📊 Research report UI** — gradient hero header with source-count metrics, animated phase stepper, share via Android `ACTION_SEND` (drops markdown-formatted report into any app).
+- **🔐 Data safety** — Android 14+ `READ_MEDIA_VISUAL_USER_SELECTED` permission; explicit `data_extraction_rules.xml` excluding all data from cloud backup and device transfer.
+
+---
+
+## Design — Atelier Editorial
+
+OpenAgent wears a warm, sophisticated palette built around five brand hues. The aesthetic is **"Atelier Editorial"** — like reading a beautifully printed book in a sunlit library. Every surface feels like fine paper; every accent feels considered.
+
+| Hex | Name | Role |
+|---|---|---|
+| `#8D6B94` | **Deep Mauve** | Primary brand, CTAs, hero accents |
+| `#B185A7` | Medium Mauve | Gradient partner, secondary actions |
+| `#C3A29E` | Taupe | Warm neutral bridge, tertiary surfaces |
+| `#E8DBC5` | Cream | Elevated cards, paper-like surfaces |
+| `#FFF4E9` | Paper | The canvas — app background |
+
+Plus derived supporting colors:
+
+| Hex | Name | Role |
+|---|---|---|
+| `#2D1F33` | Ink Aubergine | Primary text (warm dark, not cold black) |
+| `#1F1521` | Midnight Aubergine | Dark-theme background (warm dark, no cold blues) |
+| `#7A9B7E` | Sage Leaf | Success states (complements mauve) |
+| `#C5654D` | Terracotta | Error states (warm red) |
+| `#D4A574` | Amber | Warning states |
+
+**Typography:** Outfit (geometric sans) tuned for editorial feel — aggressive negative letter-spacing on display sizes (-0.5sp), dramatic weight contrast (ExtraBold display vs Normal body), generous line heights on cream backgrounds. JetBrains Mono for code.
+
+The full palette, typography, motion tokens, and gradient brushes live in [`core/designsystem/src/main/java/.../theme/`](core/designsystem/src/main/java/com/tanvirts/turja/openagent/core/designsystem/theme/).
+
+---
 
 ## Features
 
 ### Chat
-Multi-session conversations with streaming responses, markdown rendering, code blocks, edit/retry/branch, file attachments, tool execution, and conversation search/filter/pin.
+Multi-session conversations with streaming responses, full markdown rendering (headings, bold, lists, code blocks, links, blockquotes), edit/retry/branch, file attachments, tool execution, conversation search/filter/pin.
 
 ### Voice
-Push-to-talk and continuous mode with STT/TTS abstraction, real-time waveform visualization, barge-in support, and session management.
+Push-to-talk and continuous modes with STT/TTS abstraction, real-time waveform visualization (mauve-on-deep-mauve), barge-in support, session management.
 
 ### Research
-Deep research pipeline: search → fetch → extract → chunk → rank → summarize → cite. Animated progress stepper, source selection with content viewer, re-research and re-synthesize capabilities, hero header + shareable markdown report.
+Deep research pipeline: search → fetch → extract → chunk → rank → summarize → cite. Animated progress stepper, source selection with full content viewer, re-research and re-synthesize, hero header + shareable markdown report via Android share sheet.
 
 ### Workspaces
 Isolated projects with separate chats, notes, files, prompts, schedules, and tool permissions. File browser with MIME-colored icons, note editor with tags, document viewer with chunked content.
 
 ### File Management
-Cross-workspace file browser with search, filter, and delete. Import via system document picker supporting PDF/TXT/MD/DOCX/CSV/JSON/images — extract text, chunk, and ask questions.
+Cross-workspace file browser with search, filter, delete. Import via system document picker supporting PDF/TXT/MD/DOCX/CSV/JSON/images — extract text, chunk, and ask questions.
 
 ### Tools & MCP
-18 built-in tools (calculator, datetime, search, file ops, scheduling, notes CRUD, trigger_research). MCP client connects to multiple external tool servers via WebSocket JSON-RPC 2.0 (protocol `2025-06-18`) with multi-server aggregation, heartbeat-driven auto-reconnect, and per-workspace permission controls.
+**18 built-in tools** (calculator, datetime, web search, web fetch, notes CRUD, file read/write, schedule CRUD, workspace search, trigger_research). **MCP client** connects to multiple external tool servers via WebSocket JSON-RPC 2.0 (protocol `2025-06-18`) with multi-server aggregation, heartbeat-driven auto-reconnect, prompts support, and per-workspace permission controls.
 
 ### Scheduler
 Recurring background jobs via WorkManager — automated summaries, research runs, prompt execution, and MCP calls with run history and status tracking.
@@ -269,10 +333,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Documentation
 
-- [`PLAN.md`](PLAN.md) — Odysseus port plan (10-phase roadmap)
-- [`QA.md`](QA.md) — Release QA checklist + debug playbook + test matrix
-- [`RELEASE.md`](RELEASE.md) — Step-by-step Play Store release guide
-- [`docs/PRIVACY.md`](docs/PRIVACY.md) — Privacy policy
+| Doc | What it covers |
+|---|---|
+| [**Privacy Policy**](https://tanvirturja.github.io/openagent-android/PRIVACY/) | 🌐 Live HTML — what data stays on device, what leaves to your providers, security practices |
+| [`docs/PRIVACY.md`](docs/PRIVACY.md) | Markdown source of the privacy policy |
+| [`PLAN.md`](PLAN.md) | 10-phase Odysseus port roadmap (reference) |
+| [`QA.md`](QA.md) | Release QA checklist + 50+ item on-device test matrix + debug playbook |
+| [`RELEASE.md`](RELEASE.md) | Step-by-step Play Store release guide (keystore, AAB, signing, rollout) |
+| [`LICENSE`](LICENSE) | MIT License |
 
 ## Changelog
 
@@ -298,5 +366,5 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## License
 
-Open source — see [LICENSE](LICENSE).
+Released under the **MIT License** — see [`LICENSE`](LICENSE). Open source, free to use, modify, and distribute. Attribution appreciated but not required.
 
