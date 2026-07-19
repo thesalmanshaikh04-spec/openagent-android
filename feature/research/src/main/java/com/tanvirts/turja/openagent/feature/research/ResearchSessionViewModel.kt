@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tanvirts.turja.openagent.core.common.dispatchers.DispatcherProvider
 import com.tanvirts.turja.openagent.core.common.model.ResearchStatus
+import com.tanvirts.turja.openagent.core.database.dao.ProviderProfileDao
 import com.tanvirts.turja.openagent.core.database.dao.ResearchSessionDao
 import com.tanvirts.turja.openagent.core.database.dao.ResearchSourceDao
 import com.tanvirts.turja.openagent.core.database.entity.ResearchSessionEntity
@@ -40,6 +41,7 @@ class ResearchSessionViewModel @Inject constructor(
     private val researchSessionDao: ResearchSessionDao,
     private val researchSourceDao: ResearchSourceDao,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val providerProfileDao: ProviderProfileDao,
     private val llmProviderFactory: LlmProviderFactory,
     private val searchProvider: SearchProvider,
     private val dispatcherProvider: DispatcherProvider,
@@ -277,6 +279,17 @@ class ResearchSessionViewModel @Inject constructor(
             return
         }
 
+        // Resolve the model from the user's active provider profile. Previously
+        // this was hardcoded to "gpt-4" which broke synthesis for non-OpenAI
+        // providers (e.g. Ollama configured with "llama3.2", Anthropic with
+        // "claude-3-sonnet", etc.). Falls back to "gpt-3.5-turbo" only when
+        // no profile is configured (mirrors Chat/Voice behaviour).
+        val prefs = userPreferencesRepository.userPreferences.firstOrNull()
+        val activeProfile = prefs?.activeProviderProfileId?.let { id ->
+            runCatching { providerProfileDao.getById(id) }.getOrNull()
+        }
+        val model = activeProfile?.modelId?.takeIf { it.isNotBlank() } ?: "gpt-3.5-turbo"
+
         val sources = researchSourceDao.getSelectedBySession(targetSessionId)
         // Bug fix: include the fetched page content (extracted_text) in the
         // synthesis prompt, not just title+snippet. Previously the FETCHING
@@ -317,7 +330,7 @@ class ResearchSessionViewModel @Inject constructor(
         val userPrompt = "Query: $query\n\nSources:\n$fetchedContent"
 
         val request = ChatRequest(
-            model = "gpt-4",
+            model = model,
             messages = listOf(
                 ChatMessage(role = ChatMessageRole.SYSTEM, content = systemPrompt),
                 ChatMessage(role = ChatMessageRole.USER, content = userPrompt),
