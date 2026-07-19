@@ -1,59 +1,116 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  {%- capture page_title -%}
+    {%- if page.title -%}{{ page.title }} · {{ site.title }}{%- else -%}{{ site.title }} — Local-first AI for Android{%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture page_desc -%}
+    {%- if page.description -%}{{ page.description }}{%- else -%}{{ site.description }}{%- endif -%}
+  {%- endcapture -%}
+
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ page_desc | strip_newlines | strip }}">
+  <meta name="author" content="{{ site.author }}">
   <meta name="theme-color" content="#8D6B94">
-  <title>{% if page.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
-  <meta name="description" content="{{ site.description | strip_newlines | strip }}">
+  <meta name="robots" content="index,follow">
+
+  <!-- Favicon -->
+  <link rel="icon" href="{{ site.baseurl }}/assets/img/logo.png">
+  <link rel="apple-touch-icon" href="{{ site.baseurl }}/assets/img/logo.png">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_desc | strip_newlines | strip }}">
+  <meta property="og:url" content="{{ site.url }}{{ site.baseurl }}{{ page.url }}">
+  <meta property="og:image" content="{{ site.url }}{{ site.baseurl }}/assets/img/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ page_desc | strip_newlines | strip }}">
+  <meta name="twitter:image" content="{{ site.url }}{{ site.baseurl }}/assets/img/logo.png">
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,800;9..144,900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800;9..144,900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/style.css?v={{ site.time | date: '%s' }}">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="brand" href="{{ site.baseurl }}/">
+      <a class="brand" href="{{ site.baseurl }}/" aria-label="OpenAgent home">
         <img src="{{ site.baseurl }}/assets/img/logo.png" alt="" class="brand-logo" width="32" height="32" />
         <span class="brand-text">OpenAgent</span>
       </a>
-      <nav class="site-nav">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="{{ site.baseurl }}/#features">Features</a>
+        <a href="{{ site.baseurl }}/#providers">Providers</a>
+        <a href="{{ site.baseurl }}/#get-started">Get started</a>
         <a href="{{ site.baseurl }}/PRIVACY/">Privacy</a>
-        <a href="https://github.com/TanvirTurja/openagent-android">Source</a>
+        <a class="site-nav-source" href="https://github.com/TanvirTurja/openagent-android">Source ↗</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    {% if page.layout == 'default' and page.url != '/' %}
-    <article class="prose">
-      {{ content }}
-    </article>
-    {% else %}
-      {{ content }}
-    {% endif %}
+  <main id="main">
+    {{ content }}
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <img src="{{ site.baseurl }}/assets/img/logo.png" alt="" class="brand-logo" width="32" height="32" />
+        <img src="{{ site.baseurl }}/assets/img/logo.png" alt="" class="brand-logo" width="36" height="36" />
         <div>
           <div class="footer-name">OpenAgent</div>
-          <div class="footer-tagline">Local-first AI for Android</div>
+          <div class="footer-tagline">Local-first AI for Android · v2.0.0</div>
         </div>
       </div>
-      <div class="footer-links">
-        <a href="{{ site.baseurl }}/PRIVACY/">Privacy Policy</a>
-        <a href="https://github.com/TanvirTurja/openagent-android">GitHub</a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="{{ site.baseurl }}/#features">Features</a>
+        <a href="{{ site.baseurl }}/#providers">Providers</a>
+        <a href="{{ site.baseurl }}/PRIVACY/">Privacy</a>
+        <a href="https://github.com/TanvirTurja/openagent-android">GitHub ↗</a>
         <a href="https://github.com/TanvirTurja/openagent-android/blob/main/LICENSE">MIT License</a>
-      </div>
+      </nav>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 TanvirTurja · Built with care, no trackers</span>
+      <span>© 2026 TanvirTurja · Built with care · No trackers, no cookies, no analytics</span>
     </div>
   </footer>
 
+  <script>
+    // Progressive enhancement: deep-link TOC highlight. No JS frameworks.
+    (function () {
+      var links = document.querySelectorAll('.toc-link');
+      if (!links.length || !('IntersectionObserver' in window)) return;
+      var sections = [];
+      links.forEach(function (link) {
+        var id = link.getAttribute('href').slice(1);
+        var sec = document.getElementById(id);
+        if (sec) sections.push({ sec: sec, link: link });
+      });
+      var active = null;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var match = sections.find(function (s) { return s.sec === e.target; });
+          if (!match) return;
+          if (e.isIntersecting) {
+            if (active) active.classList.remove('is-active');
+            match.link.classList.add('is-active');
+            active = match.link;
+          }
+        });
+      }, { rootMargin: '-40% 0px -55% 0px' });
+      sections.forEach(function (s) { io.observe(s.sec); });
+    })();
+  </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # GitHub Pages / Jekyll config for OpenAgent docs
 #
-# Serves the privacy policy (and any future docs) at:
+# Serves the landing page and privacy policy at:
 #   https://tanvirturja.github.io/openagent-android/
 #
 # Style: Atelier Editorial — matches the app's design system
@@ -9,15 +9,18 @@
 title: OpenAgent
 description: >-
   Open-source, local-first Android AI assistant. No login, no cloud
-  account, no telemetry. Your data stays on your device.
+  account, no telemetry. Chat, voice, research, workspaces, MCP —
+  your data stays on your device.
+author: TanvirTurja
 url: "https://tanvirturja.github.io"
 baseurl: "/openagent-android"
 
-# Use the Cayman theme as a base — we override the colors via
-# assets/css/style.css to match the Atelier Editorial palette.
-theme: jekyll-theme-cayman
+# No theme — we ship a fully custom layout + CSS. Loading a gem theme
+# pulls in its stylesheet and gets overridden anyway, which is dead
+# weight and a source of cascade conflicts.
+# (Removed: theme: jekyll-theme-cayman)
 
-# Pretty URLs: PRIVACY.md → /PRIVACY/ instead of /PRIVACY.html
+# Pretty URLs: PRIVACY.md -> /PRIVACY/ instead of /PRIVACY.html
 permalink: pretty
 
 # Markdown processing
@@ -25,6 +28,10 @@ markdown: kramdown
 kramdown:
   input: GFM
   syntax_highlighter: rouge
+  # Give every heading an explicit id so the privacy TOC can deep-link
+  auto_ids: true
+  auto_id_prefix: ""
+  toc_levels: 2..3
 
 # Project metadata
 github_username: TanvirTurja
@@ -37,3 +44,4 @@ exclude:
   - Gemfile.lock
   - node_modules
   - vendor
+  - README.md
