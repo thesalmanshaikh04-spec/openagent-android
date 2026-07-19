@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.tanvirts.turja.openagent.core.designsystem.component.AppTopBar
@@ -32,6 +35,12 @@ fun SettingsHubScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val navigationEvents = viewModel.navigationEvents
+    val context = LocalContext.current
+    val openPrivacyPolicy = {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://tanvirturja.github.io/openagent-android/PRIVACY/"))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
 
     LaunchedEffect(Unit) {
         navigationEvents.collect { event ->
@@ -153,6 +162,14 @@ fun SettingsHubScreen(
                         title = "MCP Servers",
                         subtitle = "${uiState.mcpServerCount} servers configured",
                         onClick = { viewModel.onEvent(SettingsHubEvent.NavigateToMcpServers) },
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    SettingsSectionHeader(title = "About")
+                    SettingsNavigationRow(
+                        title = "Privacy Policy",
+                        subtitle = "View the privacy policy in your browser",
+                        onClick = { openPrivacyPolicy() },
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
